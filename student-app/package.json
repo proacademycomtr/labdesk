@@ -1,0 +1,95 @@
+{
+    "name": "student-app",
+    "version": "1.0.0",
+    "description": "Student Desktop Application for Lab Management (LabDesk Student)",
+    "main": "main.js",
+    "author": "LabDesk",
+    "license": "ISC",
+    "scripts": {
+        "start": "npx electron .",
+        "start:bg": "npx electron . --background",
+        "dev": "npx electron . --dev",
+        "setup-control": "npm install",
+        "pack": "electron-builder --dir",
+        "dist": "electron-builder",
+        "dist:win": "electron-builder --win"
+    },
+    "keywords": [],
+    "dependencies": {
+        "@fontsource/inter": "^5.0.20",
+        "@fortawesome/fontawesome-free": "^6.5.1",
+        "active-win": "^9.0.0",
+        "axios": "^1.6.2",
+        "pdfjs-dist": "3.11.174",
+        "simple-peer": "^9.11.1",
+        "socket.io-client": "^4.6.1"
+    },
+    "optionalDependencies": {
+        "screenshot-desktop": "^1.15.3"
+    },
+    "devDependencies": {
+        "@mapbox/node-pre-gyp": "^1.0.11",
+        "electron": "^28.0.0",
+        "electron-builder": "^24.13.3",
+        "npmlog": "^5.0.1",
+        "signal-exit": "^4.1.0"
+    },
+    "build": {
+        "appId": "com.labdesk.student",
+        "productName": "LabDesk Student",
+        "executableName": "LabDeskStudent",
+        "copyright": "Copyright © LabDesk",
+        "forceCodeSigning": false,
+        "directories": {
+            "output": "dist",
+            "buildResources": "build"
+        },
+        "files": [
+            "**/*",
+            "!dist",
+            "!dist/**/*",
+            "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme,LICENSE,LICENSE.md}",
+            "!**/node_modules/*/{test,__tests__,tests,example,examples,benchmark,benchmarks}"
+        ],
+        "asarUnpack": [
+            "control-helper.ps1",
+            "input-block-helper.ps1",
+            "safety-reset.ps1",
+            "**/node_modules/active-win/**/*",
+            "**/node_modules/screenshot-desktop/**/*",
+            "**/node_modules/pdfjs-dist/**/*"
+        ],
+        "win": {
+            "icon": "assets/icon.png",
+            "signAndEditExecutable": true,
+            "requestedExecutionLevel": "requireAdministrator",
+            "target": [
+                {
+                    "target": "nsis",
+                    "arch": [
+                        "x64"
+                    ]
+                },
+                {
+                    "target": "portable",
+                    "arch": [
+                        "x64"
+                    ]
+                }
+            ]
+        },
+        "nsis": {
+            "oneClick": false,
+            "allowToChangeInstallationDirectory": true,
+            "allowElevation": true,
+            "createDesktopShortcut": true,
+            "createStartMenuShortcut": true,
+            "shortcutName": "LabDesk Student",
+            "artifactName": "LabDesk-Student-Setup-${version}.${ext}",
+            "include": "build/installer.nsh"
+        },
+        "portable": {
+            "artifactName": "LabDesk-Student-${version}-portable.${ext}"
+        }
+    }
+}
