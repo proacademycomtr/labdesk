@@ -1,0 +1,4 @@
+/* Tailwind + DaisyUI source. Build with `npm run build:css` → styles/tailwind.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
