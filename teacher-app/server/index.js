@@ -675,6 +675,101 @@ function getMaterialsForStudent(studentId) {
     }));
 }
 
+// ===== SHARED FOLDER (teacher + student files) =====
+const sharedFolderDbPath = path.join(DATA_DIR, 'shared-folder.json');
+let sharedFolderState = { files: [] };
+
+function loadSharedFolderState() {
+    try {
+        if (fs.existsSync(sharedFolderDbPath)) {
+            const parsed = JSON.parse(fs.readFileSync(sharedFolderDbPath, 'utf8'));
+            if (parsed && Array.isArray(parsed.files)) {
+                sharedFolderState = { files: parsed.files };
+            }
+        }
+    } catch (error) {
+        console.warn('[SHARED FOLDER] Could not load state:', error.message);
+    }
+}
+
+function saveSharedFolderState() {
+    try {
+        fs.writeFileSync(sharedFolderDbPath, JSON.stringify(sharedFolderState, null, 2));
+    } catch (error) {
+        console.warn('[SHARED FOLDER] Could not save state:', error.message);
+    }
+}
+
+function getSharedFolderList() {
+    return sharedFolderState.files
+        .slice()
+        .sort((a, b) => new Date(b.uploadedAt || 0) - new Date(a.uploadedAt || 0));
+}
+
+function emitSharedFolderUpdate() {
+    const payload = { files: getSharedFolderList() };
+    io.to('students').emit('shared-folder-updated', payload);
+    io.to('teachers').emit('shared-folder-updated', payload);
+}
+
+loadSharedFolderState();
+
+// ===== ANNOUNCEMENTS (popup messages) =====
+const announcementsDbPath = path.join(DATA_DIR, 'announcements.json');
+const ANNOUNCEMENT_HISTORY_LIMIT = 100;
+let announcementsState = { items: [] };
+
+function loadAnnouncementsState() {
+    try {
+        if (fs.existsSync(announcementsDbPath)) {
+            const parsed = JSON.parse(fs.readFileSync(announcementsDbPath, 'utf8'));
+            if (parsed && Array.isArray(parsed.items)) {
+                announcementsState = { items: parsed.items };
+            }
+        }
+    } catch (error) {
+        console.warn('[ANNOUNCEMENTS] Could not load state:', error.message);
+    }
+}
+
+function saveAnnouncementsState() {
+    try {
+        fs.writeFileSync(announcementsDbPath, JSON.stringify(announcementsState, null, 2));
+    } catch (error) {
+        console.warn('[ANNOUNCEMENTS] Could not save state:', error.message);
+    }
+}
+
+function isAnnouncementExpired(item) {
+    return Boolean(item && item.expiresAt && Date.now() > Number(item.expiresAt));
+}
+
+function toPublicAnnouncement(item) {
+    return {
+        id: item.id,
+        title: item.title,
+        message: item.message,
+        durationSec: item.durationSec,
+        senderName: item.senderName,
+        createdAt: item.createdAt,
+        expiresAt: item.expiresAt
+    };
+}
+
+function toTeacherAnnouncement(item) {
+    const dismissed = item.dismissedByPc && typeof item.dismissedByPc === 'object' ? item.dismissedByPc : {};
+    return {
+        ...toPublicAnnouncement(item),
+        scope: item.scope,
+        targetIds: Array.isArray(item.targetIds) ? item.targetIds : [],
+        targetCount: Array.isArray(item.targetIds) ? item.targetIds.length : null,
+        readCount: Object.keys(dismissed).length,
+        expired: isAnnouncementExpired(item)
+    };
+}
+
+loadAnnouncementsState();
+
 // Routes
 app.get('/', (req, res) => {
     res.json({
@@ -775,6 +870,76 @@ app.get('/download/:filename', (req, res) => {
     } else {
         res.status(404).json({ error: 'File not found' });
     }
+});
+
+// ===== SHARED FOLDER REST API =====
+app.get('/api/shared-files', (_req, res) => {
+    res.json({ files: getSharedFolderList() });
+});
+
+app.post('/api/shared-files', upload.single('file'), (req, res) => {
+    if (!req.file) {
+        return res.status(400).json({ ok: false, error: 'No file uploaded' });
+    }
+
+    const role = String((req.body && req.body.uploaderRole) || 'teacher').toLowerCase() === 'student' ? 'student' : 'teacher';
+    const cleanText = (value, max) => String(value == null ? '' : value).trim().slice(0, max);
+    const file = {
+        id: `sf_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        title: cleanText(req.body && req.body.title, 160) || req.file.originalname,
+        description: cleanText(req.body && req.body.description, 2000),
+        storedName: req.file.filename,
+        originalName: req.file.originalname,
+        size: req.file.size,
+        mimeType: req.file.mimetype || 'application/octet-stream',
+        uploadedByRole: role,
+        uploadedByName: cleanText(req.body && req.body.uploaderName, 80) || (role === 'teacher' ? 'Teacher' : 'Student'),
+        uploadedByPc: cleanText(req.body && req.body.uploaderPc, 80),
+        uploadedAt: new Date().toISOString()
+    };
+
+    sharedFolderState.files.push(file);
+    saveSharedFolderState();
+    emitSharedFolderUpdate();
+
+    res.json({ ok: true, file });
+});
+
+app.get('/api/shared-files/:id/download', (req, res) => {
+    const file = sharedFolderState.files.find((f) => f.id === req.params.id);
+    if (!file) {
+        return res.status(404).json({ error: 'File not found' });
+    }
+    const filePath = path.join(uploadsDir, file.storedName);
+    if (!fs.existsSync(filePath)) {
+        return res.status(404).json({ error: 'File not found on disk' });
+    }
+    return res.download(filePath, sanitizeDownloadName(file.originalName || file.storedName));
+});
+
+app.delete('/api/shared-files/:id', (req, res) => {
+    const index = sharedFolderState.files.findIndex((f) => f.id === req.params.id);
+    if (index === -1) {
+        return res.status(404).json({ ok: false, error: 'File not found' });
+    }
+
+    const [removed] = sharedFolderState.files.splice(index, 1);
+    try {
+        fs.unlinkSync(path.join(uploadsDir, removed.storedName));
+    } catch (_error) { /* file may already be gone */ }
+    saveSharedFolderState();
+    emitSharedFolderUpdate();
+
+    res.json({ ok: true });
+});
+
+// ===== ANNOUNCEMENTS REST API =====
+app.get('/api/announcements', (_req, res) => {
+    const list = announcementsState.items
+        .slice(-50)
+        .reverse()
+        .map(toTeacherAnnouncement);
+    res.json({ announcements: list });
 });
 
 // ===== PowerPoint (.pptx/.ppt) -> PDF for the in-app slide viewer =====
@@ -1794,7 +1959,8 @@ const TEACHER_ONLY_EVENTS = new Set([
     'student-recording-mode', 'exam-policy-start', 'exam-policy-stop',
     'exam-policy-per-student', 'exam-timer-state', 'exam-timer-clear',
     'get-all-workstations', 'get-students',
-    'pdf-annotation', 'pdf-draw-point', 'pdf-draw-end', 'pdf-draw-clear'
+    'pdf-annotation', 'pdf-draw-point', 'pdf-draw-end', 'pdf-draw-clear',
+    'send-shared-file', 'announcement-send', 'get-announcements'
 ]);
 
 io.on('connection', (socket) => {
@@ -1860,6 +2026,8 @@ io.on('connection', (socket) => {
         io.to('teachers').emit('teacher-joined', teacherInfo);
         socket.emit('teacher-register-ack', teacherInfo);
         socket.emit('chat-history', getChatHistoryForSocket('teacher', socket.id));
+        socket.emit('shared-folder-updated', { files: getSharedFolderList() });
+        socket.emit('announcements-list', announcementsState.items.slice(-50).reverse().map(toTeacherAnnouncement));
     });
 
     // Register as student and create workstation record
@@ -1912,6 +2080,17 @@ io.on('connection', (socket) => {
         });
 
         socket.emit('materials-list', getMaterialsForStudent(socket.id));
+        socket.emit('shared-folder-updated', { files: getSharedFolderList() });
+
+        const studentPcKey = String(studentInfo.pcName || studentInfo.name || '').trim().toLowerCase();
+        const activeAnnouncements = announcementsState.items
+            .filter((item) => !isAnnouncementExpired(item)
+                && (item.scope === 'all' || (Array.isArray(item.targetIds) && item.targetIds.includes(socket.id)))
+                && !(item.dismissedByPc && item.dismissedByPc[studentPcKey]))
+            .map(toPublicAnnouncement);
+        if (activeAnnouncements.length > 0) {
+            socket.emit('announcements-active', activeAnnouncements);
+        }
 
         if (activeExamPolicy.active) {
             socket.emit('exam-policy-update', activeExamPolicy);
@@ -2492,6 +2671,141 @@ io.on('connection', (socket) => {
         }
 
         console.log('File distributed:', originalname);
+    });
+
+    // Send an existing shared-folder file to all / selected students
+    socket.on('send-shared-file', (data) => {
+        if (!connectedUsers.teachers.has(socket.id)) {
+            return;
+        }
+
+        const fileId = data && data.fileId;
+        const file = sharedFolderState.files.find((f) => f.id === fileId);
+        if (!file) {
+            socket.emit('shared-file-send-result', { ok: false, fileId, error: 'File not found' });
+            return;
+        }
+
+        const fileInfo = {
+            filename: file.storedName,
+            originalname: file.originalName,
+            fromTeacher: socket.id,
+            timestamp: Date.now()
+        };
+
+        const targets = data && data.targetStudents;
+        let count = 0;
+        if (targets === 'all') {
+            io.to('students').emit('receive-file', fileInfo);
+            count = connectedUsers.students.size;
+        } else if (Array.isArray(targets)) {
+            targets.forEach((studentId) => {
+                if (connectedUsers.students.has(studentId)) {
+                    io.to(studentId).emit('receive-file', fileInfo);
+                    count += 1;
+                }
+            });
+        }
+
+        socket.emit('shared-file-send-result', {
+            ok: true,
+            fileId: file.id,
+            fileTitle: file.title || file.originalName,
+            count
+        });
+    });
+
+    // Announcements (popup messages)
+    socket.on('announcement-send', (data) => {
+        const teacher = connectedUsers.teachers.get(socket.id);
+        if (!teacher) {
+            return;
+        }
+
+        const title = String((data && data.title) || '').trim().slice(0, 140) || 'Announcement';
+        const message = String((data && data.message) || '').trim().slice(0, 5000);
+        if (!message) {
+            socket.emit('announcement-error', { error: 'Message is required' });
+            return;
+        }
+
+        const durationSec = Math.max(0, Math.min(3600, Math.round(Number(data && data.durationSec) || 0)));
+        const rawTargets = data && data.targetStudents;
+        const scope = rawTargets === 'all' ? 'all' : 'selected';
+        const targetIds = Array.isArray(rawTargets)
+            ? rawTargets.filter((id) => connectedUsers.students.has(id))
+            : [];
+        if (scope === 'selected' && targetIds.length === 0) {
+            socket.emit('announcement-error', { error: 'Pick at least one student' });
+            return;
+        }
+
+        const now = Date.now();
+        const item = {
+            id: `ann_${now}_${Math.random().toString(36).slice(2, 8)}`,
+            title,
+            message,
+            durationSec,
+            scope,
+            targetIds: scope === 'selected' ? targetIds : [],
+            senderName: teacher.name || 'Teacher',
+            createdAt: now,
+            expiresAt: durationSec > 0 ? now + durationSec * 1000 : null,
+            dismissedByPc: {}
+        };
+
+        announcementsState.items.push(item);
+        if (announcementsState.items.length > ANNOUNCEMENT_HISTORY_LIMIT) {
+            announcementsState.items = announcementsState.items.slice(-ANNOUNCEMENT_HISTORY_LIMIT);
+        }
+        saveAnnouncementsState();
+
+        const publicPayload = toPublicAnnouncement(item);
+        if (scope === 'all') {
+            io.to('students').emit('announcement', publicPayload);
+        } else {
+            targetIds.forEach((studentId) => io.to(studentId).emit('announcement', publicPayload));
+        }
+
+        const teacherPayload = toTeacherAnnouncement(item);
+        socket.emit('announcement-sent', {
+            announcement: teacherPayload,
+            recipients: scope === 'all' ? connectedUsers.students.size : targetIds.length
+        });
+        io.to('teachers').emit('announcement-updated', { announcement: teacherPayload });
+    });
+
+    socket.on('announcement-dismiss', (data) => {
+        const student = connectedUsers.students.get(socket.id);
+        const id = data && data.id;
+        if (!student || !id) {
+            return;
+        }
+
+        const item = announcementsState.items.find((a) => a.id === id);
+        if (!item) {
+            return;
+        }
+
+        const pcKey = String(student.pcName || student.name || socket.id).trim().toLowerCase();
+        item.dismissedByPc = item.dismissedByPc && typeof item.dismissedByPc === 'object' ? item.dismissedByPc : {};
+        item.dismissedByPc[pcKey] = Date.now();
+        saveAnnouncementsState();
+
+        io.to('teachers').emit('announcement-ack', {
+            id,
+            studentId: socket.id,
+            studentName: student.name || student.pcName || 'Student',
+            timestamp: Date.now()
+        });
+        io.to('teachers').emit('announcement-updated', { announcement: toTeacherAnnouncement(item) });
+    });
+
+    socket.on('get-announcements', () => {
+        if (!connectedUsers.teachers.has(socket.id)) {
+            return;
+        }
+        socket.emit('announcements-list', announcementsState.items.slice(-50).reverse().map(toTeacherAnnouncement));
     });
 
     // Chat messaging

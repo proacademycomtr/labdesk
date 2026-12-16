@@ -506,6 +506,7 @@ const PAGE_META = {
     'dashboard': { title: 'Dashboard', sub: 'Overview of your classroom session' },
     'chat': { title: 'Classroom Chat', sub: 'Talk to your teacher during class' },
     'materials': { title: 'Session Materials', sub: 'Files shared by your teacher' },
+    'shared-folder': { title: 'Shared Folder', sub: 'Share files with your teacher and classmates' },
     'assignment': { title: 'Assignments', sub: 'View and submit your assignments' },
     'guide': { title: 'User Guide', sub: 'How to use the LabDesk Student app' }
 };
@@ -533,6 +534,9 @@ function switchStudentPage(pageId) {
 
     if (pageId === 'assignment' && typeof loadStudentAssignments === 'function') {
         loadStudentAssignments();
+    }
+    if (pageId === 'shared-folder' && typeof loadStudentSharedFiles === 'function') {
+        loadStudentSharedFiles();
     }
 }
 
@@ -1757,6 +1761,9 @@ function connectToServer() {
             enableRemoteControl();
             updateTeacherStreamControls();
             updateStudentChatControls();
+            if (typeof loadStudentSharedFiles === 'function') {
+                loadStudentSharedFiles();
+            }
 
             showNotification('Connected to server successfully!');
             addLog('Connected to server');
@@ -2220,6 +2227,21 @@ function connectToServer() {
 
             if (material.transferMode === 'direct' && material.directUrl) {
                 startDirectMaterialDownload(material);
+            }
+        });
+
+        socket.on('shared-folder-updated', (payload) => {
+            studentSharedFiles = Array.isArray(payload && payload.files) ? payload.files : [];
+            renderStudentSharedFiles();
+        });
+
+        socket.on('announcement', (announcement) => {
+            enqueueStudentAnnouncement(announcement);
+        });
+
+        socket.on('announcements-active', (list) => {
+            if (Array.isArray(list)) {
+                list.forEach((item) => enqueueStudentAnnouncement(item));
             }
         });
 
@@ -3896,6 +3918,261 @@ async function openStudentAsgFile(storedName, title, ext) {
     }
     const refreshBtn = document.getElementById('studentAsgRefreshBtn');
     if (refreshBtn) refreshBtn.addEventListener('click', loadStudentAssignments);
+})();
+
+
+
+// ============================================================
+//  SHARED FOLDER (student side)
+// ============================================================
+let studentSharedFiles = [];
+
+function sfpFormatSize(bytes) {
+    const n = Number(bytes) || 0;
+    if (n < 1024) return `${n} B`;
+    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+    if (n < 1024 * 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+    return `${(n / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+}
+
+function sfpFormatTime(value) {
+    if (!value) return '';
+    try {
+        return new Date(value).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
+    } catch (_error) {
+        return '';
+    }
+}
+
+function sfpFileIcon(name) {
+    const ext = (String(name || '').split('.').pop() || '').toLowerCase();
+    if (ext === 'pdf') return 'fa-file-pdf';
+    if (['doc', 'docx'].includes(ext)) return 'fa-file-word';
+    if (['ppt', 'pptx'].includes(ext)) return 'fa-file-powerpoint';
+    if (['xls', 'xlsx', 'csv'].includes(ext)) return 'fa-file-excel';
+    if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) return 'fa-file-zipper';
+    if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp'].includes(ext)) return 'fa-file-image';
+    if (['mp4', 'mov', 'avi', 'mkv', 'webm'].includes(ext)) return 'fa-file-video';
+    if (['mp3', 'wav', 'ogg', 'm4a', 'flac'].includes(ext)) return 'fa-file-audio';
+    if (['txt', 'md', 'rtf'].includes(ext)) return 'fa-file-lines';
+    if (['cs', 'js', 'py', 'java', 'c', 'cpp', 'h', 'html', 'css', 'json'].includes(ext)) return 'fa-file-code';
+    return 'fa-file';
+}
+
+async function loadStudentSharedFiles() {
+    const listEl = document.getElementById('studentSharedFilesList');
+    if (!listEl || !serverUrl) return;
+    try {
+        const response = await fetch(`${serverUrl}/api/shared-files`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        studentSharedFiles = Array.isArray(data.files) ? data.files : [];
+        renderStudentSharedFiles();
+    } catch (error) {
+        listEl.innerHTML = `<div class="sfp-empty">Could not load shared folder: ${escapeHtml(error.message)}</div>`;
+    }
+}
+
+function renderStudentSharedFiles() {
+    const listEl = document.getElementById('studentSharedFilesList');
+    if (!listEl) return;
+    if (!studentSharedFiles.length) {
+        listEl.innerHTML = '<div class="sfp-empty">No files in the shared folder yet.</div>';
+        return;
+    }
+    listEl.innerHTML = studentSharedFiles.map((file) => {
+        const isStudent = file.uploadedByRole === 'student';
+        const uploader = isStudent ? `Student: ${file.uploadedByName || 'Student'}` : 'Teacher';
+        const originalName = file.originalName || file.storedName || 'file';
+        return `
+            <div class="sfp-card">
+                <div class="sfp-title"><i class="fa-solid ${sfpFileIcon(originalName)}" style="margin-right:6px;color:var(--accent)"></i>${escapeHtml(file.title || originalName)}
+                    <span class="sfp-badge ${isStudent ? 'student' : ''}">${escapeHtml(uploader)}</span>
+                </div>
+                <div class="sfp-meta">${escapeHtml(originalName)} · ${escapeHtml(sfpFormatSize(file.size))}${file.uploadedAt ? ' · ' + escapeHtml(sfpFormatTime(file.uploadedAt)) : ''}</div>
+                ${file.description ? `<div class="sfp-desc">${escapeHtml(file.description)}</div>` : ''}
+                <div class="student-material-actions">
+                    <button class="tiny-btn open" type="button" data-shared-download="${escapeHtml(file.id)}"><i class="fa-solid fa-download"></i> Download</button>
+                </div>
+            </div>`;
+    }).join('');
+}
+
+async function downloadStudentSharedFile(fileId) {
+    const file = studentSharedFiles.find((f) => f.id === fileId);
+    if (!file) return;
+    try {
+        showNotification(`Downloading: ${file.originalName || file.title || 'file'}`);
+        const response = await axios.get(`${serverUrl}/download/${encodeURIComponent(file.storedName)}`, {
+            responseType: 'arraybuffer',
+            params: { name: file.originalName || file.storedName }
+        });
+        const downloadsPath = path.join(os.homedir(), 'Downloads');
+        try { fs.mkdirSync(downloadsPath, { recursive: true }); } catch (_error) { /* ignore */ }
+        const originalName = file.originalName || file.storedName || 'shared-file';
+        let filePath = path.join(downloadsPath, originalName);
+        if (fs.existsSync(filePath)) {
+            const ext = path.extname(originalName);
+            const stem = path.basename(originalName, ext);
+            filePath = path.join(downloadsPath, `${stem}-${Date.now()}${ext}`);
+        }
+        fs.writeFileSync(filePath, response.data);
+        showNotification(`File saved: ${path.basename(filePath)}`);
+        addLog(`Shared file saved: ${filePath}`);
+    } catch (error) {
+        console.error('Shared file download error:', error);
+        showNotification('Failed to download shared file');
+    }
+}
+
+async function uploadStudentSharedFile() {
+    const fileInput = document.getElementById('studentSharedFileInput');
+    const titleInput = document.getElementById('studentSharedTitleInput');
+    const uploadBtn = document.getElementById('studentSharedUploadBtn');
+    const statusEl = document.getElementById('studentSharedUploadStatus');
+    const file = fileInput && fileInput.files && fileInput.files[0];
+    if (!file) {
+        showNotification('Please choose a file first');
+        return;
+    }
+    if (!serverUrl) {
+        showNotification('Connect to the server first');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('title', ((titleInput && titleInput.value) || '').trim() || file.name);
+    formData.append('uploaderRole', 'student');
+    formData.append('uploaderName', ((studentNameInput && studentNameInput.value) || '').trim() || 'Student');
+    formData.append('uploaderPc', ((pcNameInput && pcNameInput.value) || '').trim() || '');
+
+    try {
+        if (uploadBtn) uploadBtn.disabled = true;
+        if (statusEl) statusEl.textContent = 'Uploading…';
+        const response = await fetch(`${serverUrl}/api/shared-files`, { method: 'POST', body: formData });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.ok) throw new Error(result.error || `HTTP ${response.status}`);
+        if (fileInput) fileInput.value = '';
+        if (titleInput) titleInput.value = '';
+        if (statusEl) statusEl.textContent = '';
+        showNotification('File uploaded to the shared folder');
+        addLog(`Uploaded shared file: ${file.name}`);
+        await loadStudentSharedFiles();
+    } catch (error) {
+        if (statusEl) statusEl.textContent = '';
+        showNotification(`Upload failed: ${error.message}`);
+    } finally {
+        if (uploadBtn) uploadBtn.disabled = false;
+    }
+}
+
+(function wireStudentSharedFolder() {
+    const listEl = document.getElementById('studentSharedFilesList');
+    if (listEl) {
+        listEl.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-shared-download]');
+            if (button) downloadStudentSharedFile(button.getAttribute('data-shared-download'));
+        });
+    }
+    const uploadBtn = document.getElementById('studentSharedUploadBtn');
+    if (uploadBtn) uploadBtn.addEventListener('click', uploadStudentSharedFile);
+    const refreshBtn = document.getElementById('studentSharedRefreshBtn');
+    if (refreshBtn) refreshBtn.addEventListener('click', loadStudentSharedFiles);
+})();
+
+// ============================================================
+//  TEACHER ANNOUNCEMENT POPUP (student side)
+// ============================================================
+const studentAnnouncementQueue = [];
+const seenStudentAnnouncementIds = new Set();
+let activeStudentAnnouncement = null;
+let studentAnnouncementTimer = null;
+let studentAnnouncementTick = null;
+
+function clearStudentAnnouncementTimers() {
+    if (studentAnnouncementTimer) {
+        clearTimeout(studentAnnouncementTimer);
+        studentAnnouncementTimer = null;
+    }
+    if (studentAnnouncementTick) {
+        clearInterval(studentAnnouncementTick);
+        studentAnnouncementTick = null;
+    }
+}
+
+function enqueueStudentAnnouncement(announcement) {
+    if (!announcement || !announcement.id) return;
+    if (seenStudentAnnouncementIds.has(announcement.id)) return;
+    if (announcement.expiresAt && Date.now() > Number(announcement.expiresAt)) return;
+    seenStudentAnnouncementIds.add(announcement.id);
+    studentAnnouncementQueue.push(announcement);
+    if (!activeStudentAnnouncement) {
+        showNextStudentAnnouncement();
+    }
+}
+
+function showNextStudentAnnouncement() {
+    clearStudentAnnouncementTimers();
+    activeStudentAnnouncement = null;
+    const overlay = document.getElementById('announcementOverlay');
+    if (!overlay) return;
+
+    if (studentAnnouncementQueue.length === 0) {
+        overlay.classList.remove('active');
+        return;
+    }
+
+    const announcement = studentAnnouncementQueue.shift();
+    activeStudentAnnouncement = announcement;
+
+    const titleEl = document.getElementById('announcementTitle');
+    const messageEl = document.getElementById('announcementMessage');
+    const fromEl = document.getElementById('announcementFrom');
+    const countdownEl = document.getElementById('announcementCountdown');
+    if (titleEl) titleEl.textContent = announcement.title || 'Announcement';
+    if (messageEl) messageEl.textContent = announcement.message || '';
+    if (fromEl) {
+        fromEl.textContent = announcement.senderName
+            ? `From ${announcement.senderName}`
+            : 'From your teacher';
+    }
+    overlay.classList.add('active');
+
+    const expiresAt = announcement.expiresAt ? Number(announcement.expiresAt) : 0;
+    if (countdownEl) countdownEl.textContent = '';
+    if (expiresAt) {
+        const updateCountdown = () => {
+            const left = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
+            if (countdownEl) countdownEl.textContent = `Closes in ${left}s`;
+            if (left <= 0) dismissCurrentStudentAnnouncement(false);
+        };
+        updateCountdown();
+        studentAnnouncementTick = setInterval(updateCountdown, 500);
+        studentAnnouncementTimer = setTimeout(() => {
+            if (activeStudentAnnouncement && activeStudentAnnouncement.id === announcement.id) {
+                dismissCurrentStudentAnnouncement(false);
+            }
+        }, Math.max(500, expiresAt - Date.now()) + 150);
+    }
+}
+
+function dismissCurrentStudentAnnouncement(notifyServer) {
+    const announcement = activeStudentAnnouncement;
+    if (!announcement) return;
+    clearStudentAnnouncementTimers();
+    activeStudentAnnouncement = null;
+    if (notifyServer && socket && socket.connected) {
+        socket.emit('announcement-dismiss', { id: announcement.id });
+    }
+    showNextStudentAnnouncement();
+}
+
+(function wireStudentAnnouncementPopup() {
+    const okBtn = document.getElementById('announcementOkBtn');
+    if (okBtn) {
+        okBtn.addEventListener('click', () => dismissCurrentStudentAnnouncement(true));
+    }
 })();
 
 // Initialize

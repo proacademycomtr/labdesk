@@ -3,6 +3,17 @@
 (function (root) {
   root.LABDESK_TR = {
   "str": {
+    "Shared Folder": "Ortak Klasör",
+    "Share files with your teacher and classmates": "Öğretmeniniz ve sınıf arkadaşlarınızla dosya paylaşın",
+    "Files from your teacher and classmates. Download any file, or upload your own to share with the class.": "Öğretmeninizden ve sınıf arkadaşlarınızdan gelen dosyalar. Dosyaları indirin veya kendi dosyanızı yükleyip sınıfla paylaşın.",
+    "No files in the shared folder yet.": "Ortak klasörde henüz dosya yok.",
+    "Upload a File": "Dosya Yükle",
+    "Title (optional)": "Başlık (isteğe bağlı)",
+    "Upload to Shared Folder": "Ortak Klasöre Yükle",
+    "From your teacher": "Öğretmeninizden",
+    "OK, got it": "Tamam, anladım",
+    "Announcement": "Duyuru",
+    "Uploading…": "Yükleniyor…",
     "1. Joining a session": "1. Oturuma katılma",
     "2. The screens": "2. Ekranlar",
     "3. During an exam": "3. Sınav sırasında",

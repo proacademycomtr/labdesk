@@ -3973,6 +3973,7 @@ async function connectToServer() {
             // Request currently connected students only
             socket.emit('get-students');
             socket.emit('get-materials');
+            socket.emit('get-announcements');
 
             // Hide connection section and show dashboard
             connectionSection.style.display = 'none';
@@ -4364,6 +4365,34 @@ async function connectToServer() {
             renderTeacherMaterials();
         });
 
+        socket.on('shared-folder-updated', (payload) => {
+            if (typeof window.ldOnSharedFolderUpdated === 'function') window.ldOnSharedFolderUpdated(payload);
+        });
+
+        socket.on('shared-file-send-result', (payload) => {
+            if (typeof window.ldOnSharedFileSendResult === 'function') window.ldOnSharedFileSendResult(payload);
+        });
+
+        socket.on('announcements-list', (list) => {
+            if (typeof window.ldOnAnnouncementsList === 'function') window.ldOnAnnouncementsList(list);
+        });
+
+        socket.on('announcement-sent', (payload) => {
+            if (typeof window.ldOnAnnouncementSent === 'function') window.ldOnAnnouncementSent(payload);
+        });
+
+        socket.on('announcement-updated', (payload) => {
+            if (typeof window.ldOnAnnouncementUpdated === 'function') window.ldOnAnnouncementUpdated(payload);
+        });
+
+        socket.on('announcement-ack', (payload) => {
+            if (typeof window.ldOnAnnouncementAck === 'function') window.ldOnAnnouncementAck(payload);
+        });
+
+        socket.on('announcement-error', (payload) => {
+            if (typeof window.ldOnAnnouncementError === 'function') window.ldOnAnnouncementError(payload);
+        });
+
     } catch (error) {
         console.error('Error connecting:', error);
         updateConnectionStatus('Error', false);
@@ -4445,6 +4474,18 @@ function switchView(viewName) {
             document.getElementById('assignmentView').style.display = 'block';
             pageTitle.textContent = 'Assignments';
             if (typeof initAssignmentsView === 'function') initAssignmentsView();
+            break;
+        case 'shared-folder':
+            document.getElementById('sharedFolderView').style.display = 'block';
+            pageTitle.textContent = 'Shared Folder';
+            if (typeof window.ldRefreshSharedFolder === 'function') window.ldRefreshSharedFolder();
+            if (typeof window.ldLoadSharedFiles === 'function') window.ldLoadSharedFiles();
+            break;
+        case 'announcements':
+            document.getElementById('announcementsView').style.display = 'block';
+            pageTitle.textContent = 'Announcements';
+            if (typeof window.ldInitAnnouncementTargets === 'function') window.ldInitAnnouncementTargets();
+            if (typeof window.ldRefreshAnnouncements === 'function') window.ldRefreshAnnouncements();
             break;
         case 'settings':
             settingsView.style.display = 'block';
