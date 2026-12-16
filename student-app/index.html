@@ -108,6 +108,11 @@
       backdrop-filter: blur(10px);
     }
 
+    /* Language switch sits left of the fixed theme button. */
+    #langToggleBtn {
+      right: 118px;
+    }
+
     .theme-btn:hover {
       border-color: var(--accent);
       color: var(--text)
@@ -2699,6 +2704,10 @@
 
 <body>
 
+  <button class="theme-btn" id="langToggleBtn" type="button" title="Türkçe'ye geç">
+    <span id="langLabel">TR</span>
+  </button>
+
   <button class="theme-btn" id="themeToggleBtn">
     <span id="themeIcon"><i class="fa-solid fa-moon"></i></span>
     <div class="tt"></div>
@@ -3059,6 +3068,8 @@
     </div>
   </div>
 
+  <script src="locales/tr.js"></script>
+  <script src="i18n.js"></script>
   <script src="renderer.js"></script>
   <script>
     (function () {
