@@ -6446,6 +6446,11 @@
         body.lm .sf-item, body.lm .sf-input, body.lm .sf-textarea, body.lm .sf-select, body.lm .sf-btn, body.lm .sf-ann-item, body.lm .sf-target-row, body.lm .sf-radio { background: #fff; border-color: rgba(15, 23, 42, .12); color: #0f172a; }
         body.lm .sf-modal-box { background: #fff; }
     </style>
+    <style>
+        .sf-btn.danger-solid { background: var(--red); border-color: var(--red); color: #fff; }
+        .sf-btn.danger-solid:hover:not(:disabled) { color: #fff; border-color: var(--red); filter: brightness(1.08); }
+        .sf-power-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    </style>
 </head>
 
 <body>
@@ -6474,6 +6479,9 @@
                 </button>
                 <button class="nav-btn nav-item" data-view="announcements">
                     <i class="fa-solid fa-bullhorn nav-icon"></i><span>Announcements</span>
+                </button>
+                <button class="nav-btn nav-item" data-view="power">
+                    <i class="fa-solid fa-power-off nav-icon"></i><span>Power Management</span>
                 </button>
                 <div class="nav-group-label">Tools</div>
                 <button class="nav-btn nav-item" data-view="exam-mode">
@@ -8043,6 +8051,64 @@
                     </div>
                 </div>
 
+                <!-- POWER MANAGEMENT -->
+                <div id="powerView" style="display:none">
+                    <div class="sf-wrap">
+                        <div class="sf-card">
+                            <h3><i class="fa-solid fa-bolt"></i> Power Actions</h3>
+                            <p class="sf-hint">Shut down, restart, or log off student PCs.</p>
+                            <div class="sf-field">
+                                <label>Target</label>
+                                <div class="sf-radio-row">
+                                    <label class="sf-radio"><input type="radio" name="powerTarget" value="all" checked> <span>All students</span></label>
+                                    <label class="sf-radio"><input type="radio" name="powerTarget" value="selected"> <span>Selected students</span></label>
+                                </div>
+                                <div class="sf-target-picker" id="powerTargetPicker"></div>
+                            </div>
+                            <div class="sf-field">
+                                <label for="powerDelaySelect">Delay before action</label>
+                                <select class="sf-select" id="powerDelaySelect">
+                                    <option value="0">Immediately</option>
+                                    <option value="5">5 seconds</option>
+                                    <option value="10" selected>10 seconds</option>
+                                    <option value="30">30 seconds</option>
+                                    <option value="60">1 minute</option>
+                                </select>
+                            </div>
+                            <div class="sf-power-actions">
+                                <button class="sf-btn danger-solid" id="powerShutdownBtn" type="button"><i class="fa-solid fa-power-off"></i> Shut Down</button>
+                                <button class="sf-btn danger-solid" id="powerRestartBtn" type="button"><i class="fa-solid fa-rotate-right"></i> Restart</button>
+                                <button class="sf-btn" id="powerLogoffBtn" type="button"><i class="fa-solid fa-right-from-bracket"></i> Log Off</button>
+                            </div>
+                            <p class="sf-hint" style="margin-top:10px;margin-bottom:0">Students see a countdown before the action runs.</p>
+                        </div>
+                        <div>
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+                                <div>
+                                    <h2 style="margin:0;font-size:17px;font-weight:800">Power Management</h2>
+                                    <div style="font-size:12px;color:var(--muted);margin-top:2px">Wake turned-off PCs or send power actions to the class.</div>
+                                </div>
+                                <button class="sf-btn small" id="powerRefreshBtn" type="button"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                            </div>
+                            <div class="sf-card" style="margin-bottom:10px">
+                                <h3><i class="fa-solid fa-plug-circle-bolt"></i> Wake-on-LAN</h3>
+                                <p class="sf-hint">Turns on PCs that are off or asleep. The PC needs Wake-on-LAN enabled in BIOS and a wired network connection.</p>
+                                <div class="sf-field">
+                                    <label>Target (uses MAC addresses of selected students)</label>
+                                    <div style="font-size:12.5px;color:var(--muted)" id="powerWakeTargetsInfo"></div>
+                                </div>
+                                <div class="sf-field">
+                                    <label for="powerWakeMacs">Extra MAC addresses (optional, one per line or comma)</label>
+                                    <textarea class="sf-textarea" id="powerWakeMacs" placeholder="AA:BB:CC:DD:EE:FF"></textarea>
+                                </div>
+                                <button class="sf-btn primary" id="powerWakeBtn" type="button" style="margin-top:10px"><i class="fa-solid fa-plug-circle-bolt"></i> <span>Wake PCs</span></button>
+                            </div>
+                            <div class="sf-empty" id="powerLogEmpty">No power actions sent yet.</div>
+                            <div id="powerHistory"></div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
     </div>
@@ -8154,6 +8220,7 @@
     <script src="i18n.js"></script>
     <script src="renderer.js"></script>
     <script src="shared-folder.js"></script>
+    <script src="power.js"></script>
     <script>
         (function () {
             var btn = document.getElementById('themeToggleBtn');

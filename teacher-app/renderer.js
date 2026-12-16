@@ -921,7 +921,10 @@ function normalizeWorkstation(raw) {
         workstation_id: raw.workstation_id || raw.pcName || 'Unknown PC',
         status: raw.status || 'offline',
         current_app: raw.current_app || raw.currentActivity || null,
-        connected_at: raw.connected_at || raw.connectedAt || new Date().toISOString()
+        connected_at: raw.connected_at || raw.connectedAt || new Date().toISOString(),
+        mac_addresses: Array.isArray(raw.mac_addresses)
+            ? raw.mac_addresses
+            : (Array.isArray(raw.macAddresses) ? raw.macAddresses : [])
     };
 }
 
@@ -4393,6 +4396,22 @@ async function connectToServer() {
             if (typeof window.ldOnAnnouncementError === 'function') window.ldOnAnnouncementError(payload);
         });
 
+        socket.on('power-action-result', (payload) => {
+            if (typeof window.ldOnPowerResult === 'function') window.ldOnPowerResult(payload);
+        });
+
+        socket.on('power-action-sent', (payload) => {
+            if (typeof window.ldOnPowerSent === 'function') window.ldOnPowerSent(payload);
+        });
+
+        socket.on('power-action-ack', (payload) => {
+            if (typeof window.ldOnPowerAck === 'function') window.ldOnPowerAck(payload);
+        });
+
+        socket.on('wake-on-lan-result', (payload) => {
+            if (typeof window.ldOnWakeResult === 'function') window.ldOnWakeResult(payload);
+        });
+
     } catch (error) {
         console.error('Error connecting:', error);
         updateConnectionStatus('Error', false);
@@ -4486,6 +4505,11 @@ function switchView(viewName) {
             pageTitle.textContent = 'Announcements';
             if (typeof window.ldInitAnnouncementTargets === 'function') window.ldInitAnnouncementTargets();
             if (typeof window.ldRefreshAnnouncements === 'function') window.ldRefreshAnnouncements();
+            break;
+        case 'power':
+            document.getElementById('powerView').style.display = 'block';
+            pageTitle.textContent = 'Power Management';
+            if (typeof window.ldRefreshPower === 'function') window.ldRefreshPower();
             break;
         case 'settings':
             settingsView.style.display = 'block';

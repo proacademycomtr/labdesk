@@ -3,6 +3,10 @@
 (function (root) {
   root.LABDESK_TR = {
   "str": {
+    "Shut Down": "Bilgisayar Kapanıyor",
+    "Restart": "Bilgisayar Yeniden Başlatılıyor",
+    "Log Off": "Oturum Kapatılıyor",
+    "Your teacher requested this action. Save your work now.": "Öğretmeniniz bu işlemi başlattı. Çalışmalarınızı şimdi kaydedin.",
     "Shared Folder": "Ortak Klasör",
     "Share files with your teacher and classmates": "Öğretmeniniz ve sınıf arkadaşlarınızla dosya paylaşın",
     "Files from your teacher and classmates. Download any file, or upload your own to share with the class.": "Öğretmeninizden ve sınıf arkadaşlarınızdan gelen dosyalar. Dosyaları indirin veya kendi dosyanızı yükleyip sınıfla paylaşın.",
