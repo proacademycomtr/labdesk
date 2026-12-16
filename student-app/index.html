@@ -2700,6 +2700,41 @@
     }
     .sasg-file-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text); margin-top: 6px; }
   </style>
+  <style>
+    /* ===== SHARED FOLDER PAGE ===== */
+    .sfp-note { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+    .sfp-card { padding: 12px; border-radius: 10px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08); margin-bottom: 10px; }
+    .sfp-title { font-size: 13px; font-weight: 700; margin-bottom: 3px; word-break: break-word; }
+    .sfp-meta { font-size: 11.5px; color: var(--muted); margin-bottom: 6px; word-break: break-word; }
+    .sfp-desc { font-size: 12px; color: #a5b4fc; background: rgba(99, 102, 241, .08); border: 1px solid rgba(99, 102, 241, .15); border-radius: 7px; padding: 7px 10px; margin-bottom: 8px; white-space: pre-wrap; word-break: break-word; }
+    .sfp-badge { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(99, 102, 241, .16); color: var(--accent); margin-left: 6px; vertical-align: middle; }
+    .sfp-badge.student { background: rgba(52, 211, 153, .14); color: var(--green); }
+    .sfp-upload { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .sfp-input { width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, .05); border: 1px solid var(--border); border-radius: 9px; color: var(--text); padding: 9px 11px; font-size: 13px; font-family: inherit; outline: none; margin-bottom: 8px; }
+    .sfp-input:focus { border-color: var(--accent); }
+    .sfp-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .sfp-upload-btn { font-size: 12.5px; padding: 8px 14px; border-radius: 9px; border: 1px solid var(--accent2); background: var(--accent2); color: #fff; font-weight: 600; font-family: inherit; cursor: pointer; }
+    .sfp-upload-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .sfp-empty { color: var(--muted); font-size: 13px; text-align: center; padding: 26px 0; }
+    body.lm .sfp-card { background: #fff; border-color: rgba(15, 23, 42, .12); }
+    body.lm .sfp-input { background: #fff; border-color: rgba(15, 23, 42, .12); color: #0f172a; }
+
+    /* ===== ANNOUNCEMENT POPUP ===== */
+    #announcementOverlay { position: fixed; inset: 0; background: rgba(0, 0, 0, .72); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 20000; padding: 20px; }
+    #announcementOverlay.active { display: flex; }
+    .announcement-box { width: min(560px, 100%); max-height: 86vh; overflow: auto; background: #151c30; border: 1px solid rgba(129, 140, 248, .45); border-radius: 18px; padding: 24px; box-shadow: 0 24px 80px rgba(0, 0, 0, .6); color: #f1f5f9; }
+    .announcement-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .announcement-icon { width: 40px; height: 40px; border-radius: 12px; background: rgba(129, 140, 248, .18); color: #a5b4fc; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .announcement-from { font-size: 12px; color: #94a3b8; }
+    .announcement-title { margin: 0; font-size: 18px; font-weight: 800; word-break: break-word; }
+    .announcement-message { font-size: 14px; line-height: 1.65; margin: 12px 0 0; white-space: pre-wrap; word-break: break-word; }
+    .announcement-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+    .announcement-countdown { font-size: 12px; color: #94a3b8; }
+    #announcementOkBtn { font-size: 13.5px; font-weight: 700; padding: 10px 22px; border-radius: 10px; border: 1px solid #6366f1; background: #6366f1; color: #fff; cursor: pointer; font-family: inherit; }
+    #announcementOkBtn:hover { filter: brightness(1.08); }
+    body.lm .announcement-box { background: #fff; color: #0f172a; }
+    body.lm .announcement-from, body.lm .announcement-countdown { color: #64748b; }
+  </style>
 </head>
 
 <body>
@@ -2797,6 +2832,9 @@
         </button>
         <button class="sb-btn" type="button" data-page="materials">
           <i class="fa-solid fa-book-open"></i><span>Materials</span>
+        </button>
+        <button class="sb-btn" type="button" data-page="shared-folder">
+          <i class="fa-solid fa-folder-open"></i><span>Shared Folder</span>
         </button>
         <button class="sb-btn" type="button" data-page="assignment">
           <i class="fa-solid fa-file-arrow-up"></i><span>Assignments</span>
@@ -2937,6 +2975,29 @@
         </div>
       </section>
 
+      <!-- PAGE: SHARED FOLDER -->
+      <section class="page" data-page="shared-folder">
+        <div class="card" style="max-width:860px">
+          <div class="card-title" style="display:flex;justify-content:space-between;align-items:center">
+            <span><i class="fa-solid fa-folder-open"></i> Shared Folder</span>
+            <button id="studentSharedRefreshBtn" class="tiny-btn open" type="button"><i class="fa-solid fa-rotate"></i> Refresh</button>
+          </div>
+          <p class="sfp-note">Files from your teacher and classmates. Download any file, or upload your own to share with the class.</p>
+          <div id="studentSharedFilesList">
+            <div class="sfp-empty">No files in the shared folder yet.</div>
+          </div>
+          <div class="sfp-upload">
+            <div class="card-title" style="font-size:13px;margin-bottom:10px"><i class="fa-solid fa-cloud-arrow-up"></i> Upload a File</div>
+            <input class="sfp-input" id="studentSharedTitleInput" type="text" placeholder="Title (optional)">
+            <input class="sfp-input" id="studentSharedFileInput" type="file">
+            <div class="sfp-actions">
+              <button class="sfp-upload-btn" id="studentSharedUploadBtn" type="button"><i class="fa-solid fa-upload"></i> Upload to Shared Folder</button>
+              <span id="studentSharedUploadStatus" style="font-size:12px;color:var(--muted)"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- PAGE: ASSIGNMENTS -->
       <section class="page" data-page="assignment">
         <div class="card" style="max-width:860px">
@@ -3006,6 +3067,24 @@
       </section>
 
     </main>
+  </div>
+
+  <!-- ANNOUNCEMENT POPUP -->
+  <div id="announcementOverlay" role="dialog" aria-modal="true">
+    <div class="announcement-box">
+      <div class="announcement-head">
+        <div class="announcement-icon"><i class="fa-solid fa-bullhorn"></i></div>
+        <div>
+          <div class="announcement-from" id="announcementFrom">From your teacher</div>
+          <h2 class="announcement-title" id="announcementTitle"></h2>
+        </div>
+      </div>
+      <div class="announcement-message" id="announcementMessage"></div>
+      <div class="announcement-foot">
+        <span class="announcement-countdown" id="announcementCountdown"></span>
+        <button id="announcementOkBtn" type="button">OK, got it</button>
+      </div>
+    </div>
   </div>
 
   <!-- NOTIFICATION TOAST -->

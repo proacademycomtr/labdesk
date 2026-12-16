@@ -6393,6 +6393,59 @@
         .asg-row-edit.open { display: flex; }
         .asg-row-edit label { font-size: 10px; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 3px; }
     </style>
+<style>
+        /* ===== SHARED FOLDER & ANNOUNCEMENTS ===== */
+        .sf-wrap { display: grid; grid-template-columns: minmax(300px, 360px) 1fr; gap: 20px; align-items: start; }
+        @media (max-width: 1100px) { .sf-wrap { grid-template-columns: 1fr; } }
+        .sf-card { background: var(--s2); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+        .sf-card h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .sf-card .sf-hint { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+        .sf-field { margin-top: 10px; }
+        .sf-field label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 4px; }
+        .sf-input, .sf-textarea, .sf-select { width: 100%; box-sizing: border-box; background: var(--s3); border: 1px solid var(--border); border-radius: 10px; color: var(--text); padding: 9px 11px; font-size: 13px; font-family: inherit; outline: none; }
+        .sf-input:focus, .sf-textarea:focus, .sf-select:focus { border-color: var(--accent); }
+        .sf-textarea { min-height: 92px; resize: vertical; }
+        .sf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--s3); color: var(--text); font-size: 12.5px; font-weight: 600; padding: 8px 13px; cursor: pointer; font-family: inherit; transition: all .15s; text-decoration: none; }
+        .sf-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+        .sf-btn:disabled { opacity: .5; cursor: not-allowed; }
+        .sf-btn.primary { background: var(--accent); border-color: var(--accent); color: #08101f; }
+        .sf-btn.primary:hover:not(:disabled) { color: #08101f; filter: brightness(1.08); }
+        .sf-btn.danger:hover:not(:disabled) { border-color: var(--red); color: var(--red); }
+        .sf-btn.small { padding: 5px 9px; font-size: 11.5px; }
+        .sf-btn.full { width: 100%; margin-top: 12px; }
+        .sf-item { background: var(--s3); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; gap: 12px; align-items: flex-start; margin-bottom: 8px; }
+        .sf-item-icon { width: 38px; height: 38px; border-radius: 10px; background: rgba(106, 163, 255, .14); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+        .sf-item-body { flex: 1; min-width: 0; }
+        .sf-item-title { font-weight: 700; font-size: 13.5px; word-break: break-word; }
+        .sf-item-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; word-break: break-word; }
+        .sf-item-desc { font-size: 12.5px; color: var(--text); opacity: .88; margin-top: 5px; white-space: pre-wrap; word-break: break-word; }
+        .sf-item-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+        .sf-empty { text-align: center; padding: 30px 16px; color: var(--muted); font-size: 13px; border: 1px dashed var(--border); border-radius: 12px; }
+        .sf-badge { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(106, 163, 255, .14); color: var(--accent); margin-left: 6px; }
+        .sf-badge.student { background: rgba(34, 197, 94, .14); color: var(--green); }
+        .sf-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .65); display: none; align-items: center; justify-content: center; z-index: 10010; padding: 20px; }
+        .sf-modal.active { display: flex; }
+        .sf-modal-box { background: var(--s1); border: 1px solid var(--border-strong); border-radius: 16px; width: min(460px, 100%); max-height: 80vh; display: flex; flex-direction: column; padding: 18px; }
+        .sf-modal-box h3 { margin: 0 0 4px; font-size: 15px; }
+        .sf-target-list { overflow: auto; max-height: 300px; margin: 10px 0; display: flex; flex-direction: column; gap: 4px; }
+        .sf-target-row { display: flex; align-items: center; gap: 9px; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--border); background: var(--s3); font-size: 12.5px; cursor: pointer; }
+        .sf-target-row input { accent-color: var(--accent); }
+        .sf-target-row .pc { color: var(--muted); font-size: 11px; margin-left: auto; }
+        .sf-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+        .sf-radio-row { display: flex; gap: 8px; flex-wrap: wrap; }
+        .sf-radio { flex: 1; min-width: 120px; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--s3); font-size: 12.5px; cursor: pointer; }
+        .sf-radio input { accent-color: var(--accent); }
+        .sf-target-picker { margin-top: 8px; display: none; max-height: 170px; overflow: auto; flex-direction: column; gap: 4px; }
+        .sf-target-picker.active { display: flex; }
+        .sf-ann-item { background: var(--s3); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+        .sf-ann-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .sf-ann-title { font-weight: 700; font-size: 13.5px; }
+        .sf-ann-message { font-size: 12.5px; margin-top: 6px; white-space: pre-wrap; word-break: break-word; }
+        .sf-ann-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+        body.lm .sf-card { background: #fff; border-color: rgba(15, 23, 42, .12); }
+        body.lm .sf-item, body.lm .sf-input, body.lm .sf-textarea, body.lm .sf-select, body.lm .sf-btn, body.lm .sf-ann-item, body.lm .sf-target-row, body.lm .sf-radio { background: #fff; border-color: rgba(15, 23, 42, .12); color: #0f172a; }
+        body.lm .sf-modal-box { background: #fff; }
+    </style>
 </head>
 
 <body>
@@ -6415,6 +6468,12 @@
                 </button>
                 <button class="nav-btn nav-item" data-view="file-distribution">
                     <i class="fa-solid fa-share-nodes nav-icon"></i><span>File Distribution</span>
+                </button>
+                <button class="nav-btn nav-item" data-view="shared-folder">
+                    <i class="fa-solid fa-folder-open nav-icon"></i><span>Shared Folder</span>
+                </button>
+                <button class="nav-btn nav-item" data-view="announcements">
+                    <i class="fa-solid fa-bullhorn nav-icon"></i><span>Announcements</span>
                 </button>
                 <div class="nav-group-label">Tools</div>
                 <button class="nav-btn nav-item" data-view="exam-mode">
@@ -7900,6 +7959,106 @@
                     </div>
                 </div>
 
+                <!-- SHARED FOLDER -->
+                <div id="sharedFolderView" style="display:none">
+                    <div class="sf-wrap">
+                        <div class="sf-card">
+                            <h3><i class="fa-solid fa-cloud-arrow-up"></i> Upload to Shared Folder</h3>
+                            <p class="sf-hint">Files here are visible to every student and the teacher.</p>
+                            <div class="sf-field">
+                                <label for="sharedFileTitle">Title (optional)</label>
+                                <input class="sf-input" id="sharedFileTitle" type="text" placeholder="e.g. Week 4 worksheet">
+                            </div>
+                            <div class="sf-field">
+                                <label for="sharedFileInput">File</label>
+                                <input class="sf-input" id="sharedFileInput" type="file">
+                            </div>
+                            <button class="sf-btn primary full" id="sharedFileUploadBtn" type="button">
+                                <i class="fa-solid fa-upload"></i> <span>Upload to Shared Folder</span>
+                            </button>
+                        </div>
+                        <div>
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+                                <div>
+                                    <h2 style="margin:0;font-size:17px;font-weight:800">Shared Folder</h2>
+                                    <div style="font-size:12px;color:var(--muted);margin-top:2px">Download files, send files to selected students, or remove old files.</div>
+                                </div>
+                                <button class="sf-btn small" id="sharedFilesRefreshBtn" type="button"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                            </div>
+                            <div id="sharedFilesList">
+                                <div class="sf-empty">Loading shared folder…</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ANNOUNCEMENTS -->
+                <div id="announcementsView" style="display:none">
+                    <div class="sf-wrap">
+                        <div class="sf-card">
+                            <h3><i class="fa-solid fa-bullhorn"></i> New Announcement</h3>
+                            <p class="sf-hint">Send a popup message to all students or selected students.</p>
+                            <div class="sf-field">
+                                <label for="announcementTitle">Title</label>
+                                <input class="sf-input" id="announcementTitle" type="text" placeholder="e.g. Class reminder">
+                            </div>
+                            <div class="sf-field">
+                                <label for="announcementMessage">Message</label>
+                                <textarea class="sf-textarea" id="announcementMessage" placeholder="Write your announcement..."></textarea>
+                            </div>
+                            <div class="sf-field">
+                                <label for="announcementDuration">Show for</label>
+                                <select class="sf-select" id="announcementDuration">
+                                    <option value="0">Until students close it</option>
+                                    <option value="15">15 seconds</option>
+                                    <option value="30">30 seconds</option>
+                                    <option value="60">1 minute</option>
+                                    <option value="300">5 minutes</option>
+                                </select>
+                            </div>
+                            <div class="sf-field">
+                                <label>Recipients</label>
+                                <div class="sf-radio-row">
+                                    <label class="sf-radio"><input type="radio" name="announcementTarget" value="all" checked> <span>All students</span></label>
+                                    <label class="sf-radio"><input type="radio" name="announcementTarget" value="selected"> <span>Selected students</span></label>
+                                </div>
+                                <div class="sf-target-picker" id="announcementTargetPicker"></div>
+                            </div>
+                            <button class="sf-btn primary full" id="announcementSendBtn" type="button">
+                                <i class="fa-solid fa-paper-plane"></i> <span>Send Announcement</span>
+                            </button>
+                        </div>
+                        <div>
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+                                <div>
+                                    <h2 style="margin:0;font-size:17px;font-weight:800">Sent Announcements</h2>
+                                    <div style="font-size:12px;color:var(--muted);margin-top:2px">Track how many students have opened each announcement.</div>
+                                </div>
+                                <button class="sf-btn small" id="announcementsRefreshBtn" type="button"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                            </div>
+                            <div id="announcementsList">
+                                <div class="sf-empty">No announcements sent yet.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- SHARED FILE SEND MODAL -->
+    <div class="sf-modal" id="sharedSendModal">
+        <div class="sf-modal-box">
+            <h3><i class="fa-solid fa-paper-plane"></i> Send File to Students</h3>
+            <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px" id="sharedSendFileName"></div>
+            <label class="sf-target-row" style="margin-top:6px">
+                <input type="checkbox" id="sharedSendAllCheckbox" checked> <strong>All connected students</strong>
+            </label>
+            <div class="sf-target-list" id="sharedSendTargetList"></div>
+            <div class="sf-modal-actions">
+                <button class="sf-btn" id="sharedSendCancelBtn" type="button">Cancel</button>
+                <button class="sf-btn primary" id="sharedSendConfirmBtn" type="button"><i class="fa-solid fa-paper-plane"></i> Send</button>
             </div>
         </div>
     </div>
@@ -7994,6 +8153,7 @@
     <script src="locales/tr.js"></script>
     <script src="i18n.js"></script>
     <script src="renderer.js"></script>
+    <script src="shared-folder.js"></script>
     <script>
         (function () {
             var btn = document.getElementById('themeToggleBtn');
