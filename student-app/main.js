@@ -2989,6 +2989,59 @@ ipcMain.handle('download-shared-file-direct', async (event, payload) => {
     });
 });
 
+ipcMain.handle('execute-power-action', (_event, payload) => {
+    const action = String((payload && payload.action) || '').toLowerCase();
+    if (!['shutdown', 'restart', 'logoff'].includes(action)) {
+        return { success: false, error: 'Invalid power action' };
+    }
+
+    const { execFile } = require('child_process');
+    const platform = process.platform;
+    let command;
+    let args;
+
+    if (platform === 'win32') {
+        command = 'shutdown';
+        if (action === 'shutdown') args = ['/s', '/t', '0'];
+        else if (action === 'restart') args = ['/r', '/t', '0'];
+        else args = ['/l'];
+    } else if (platform === 'darwin') {
+        command = 'osascript';
+        const script = action === 'shutdown'
+            ? 'tell application "System Events" to shut down'
+            : action === 'restart'
+                ? 'tell application "System Events" to restart'
+                : 'tell application "System Events" to log out';
+        args = ['-e', script];
+    } else {
+        if (action === 'shutdown') {
+            command = 'systemctl';
+            args = ['poweroff'];
+        } else if (action === 'restart') {
+            command = 'systemctl';
+            args = ['reboot'];
+        } else {
+            command = 'loginctl';
+            const sessionId = process.env.XDG_SESSION_ID;
+            args = sessionId
+                ? ['terminate-session', String(sessionId)]
+                : ['terminate-user', String(process.env.USER || '')];
+        }
+    }
+
+    try {
+        execFile(command, args, { windowsHide: true, timeout: 15000 }, (error) => {
+            if (error) {
+                console.error('[POWER] command failed:', error.message);
+            }
+        });
+        console.log(`[POWER] Executing ${action} via ${command} ${args.join(' ')}`);
+        return { success: true, action };
+    } catch (error) {
+        return { success: false, error: error.message };
+    }
+});
+
 ipcMain.handle('reveal-saved-file', (_event, savedPath) => {
     if (!savedPath || typeof savedPath !== 'string') {
         return { success: false, error: 'No path provided' };

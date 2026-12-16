@@ -6,6 +6,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const Database = require('./database');
+const dgram = require('dgram');
 
 const app = express();
 const server = http.createServer(app);
@@ -673,6 +674,90 @@ function getMaterialsForStudent(studentId) {
         uploadedBy: material.uploadedBy,
         myStatus: material.acknowledgements[studentId] || 'pending'
     }));
+}
+
+// ===== POWER HELPERS =====
+const POWER_ACTIONS = new Set(['shutdown', 'restart', 'logoff']);
+
+function normalizeMacAddress(value) {
+    const hex = String(value == null ? '' : value).replace(/[^0-9a-fA-F]/g, '').toUpperCase();
+    if (!/^[0-9A-F]{12}$/.test(hex)) {
+        return null;
+    }
+    return hex.match(/.{2}/g).join(':');
+}
+
+function normalizeMacList(values) {
+    const list = Array.isArray(values) ? values : (values ? [values] : []);
+    const seen = new Set();
+    const result = [];
+    list.forEach((value) => {
+        const mac = normalizeMacAddress(value);
+        if (mac && !seen.has(mac)) {
+            seen.add(mac);
+            result.push(mac);
+        }
+    });
+    return result;
+}
+
+function buildWakeOnLanPacket(mac) {
+    const normalized = normalizeMacAddress(mac);
+    if (!normalized) {
+        return null;
+    }
+    const macBytes = Buffer.from(normalized.replace(/:/g, ''), 'hex');
+    const packet = Buffer.alloc(102);
+    packet.fill(0xFF, 0, 6);
+    for (let i = 0; i < 16; i++) {
+        macBytes.copy(packet, 6 + i * 6);
+    }
+    return packet;
+}
+
+function sendWakePacket(packet, port) {
+    return new Promise((resolve, reject) => {
+        const sock = dgram.createSocket('udp4');
+        let settled = false;
+        const done = (error) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            try { sock.close(); } catch (_) { /* ignore */ }
+            if (error) reject(error); else resolve();
+        };
+        const timer = setTimeout(() => done(new Error('timeout')), 1500);
+        sock.once('error', done);
+        sock.bind(() => {
+            try { sock.setBroadcast(true); } catch (_) { /* ignore */ }
+            try {
+                sock.send(packet, 0, packet.length, port, '255.255.255.255', (error) => done(error || null));
+            } catch (error) {
+                done(error);
+            }
+        });
+    });
+}
+
+async function sendWakeOnLan(macs) {
+    const result = { sent: [], failed: [] };
+    for (const rawMac of macs) {
+        const mac = normalizeMacAddress(rawMac);
+        const packet = mac ? buildWakeOnLanPacket(mac) : null;
+        if (!packet) {
+            result.failed.push({ mac: String(rawMac || ''), error: 'Invalid MAC address' });
+            continue;
+        }
+        try {
+            await sendWakePacket(packet, 9);
+            result.sent.push(mac);
+            // Also send to the older port 7 for boards that only listen there.
+            sendWakePacket(packet, 7).catch(() => { /* optional */ });
+        } catch (error) {
+            result.failed.push({ mac, error: error.message || 'send failed' });
+        }
+    }
+    return result;
 }
 
 // ===== SHARED FOLDER (teacher + student files) =====
@@ -1960,7 +2045,8 @@ const TEACHER_ONLY_EVENTS = new Set([
     'exam-policy-per-student', 'exam-timer-state', 'exam-timer-clear',
     'get-all-workstations', 'get-students',
     'pdf-annotation', 'pdf-draw-point', 'pdf-draw-end', 'pdf-draw-clear',
-    'send-shared-file', 'announcement-send', 'get-announcements'
+    'send-shared-file', 'announcement-send', 'get-announcements',
+    'power-action', 'wake-on-lan'
 ]);
 
 io.on('connection', (socket) => {
@@ -2043,6 +2129,7 @@ io.on('connection', (socket) => {
             connectedAt: new Date().toISOString(),
             currentActivity: 'Idle',
             status: 'online',
+            macAddresses: normalizeMacList(data && (data.macAddresses || data.macs)),
             rosterName: rosterEntry ? rosterEntry.studentName : null,
             rosterId: rosterEntry ? rosterEntry.studentId : null
         };
@@ -2076,7 +2163,8 @@ io.on('connection', (socket) => {
             current_app: null,
             connected_at: new Date().toISOString(),
             rosterName: studentInfo.rosterName || null,
-            rosterId: studentInfo.rosterId || null
+            rosterId: studentInfo.rosterId || null,
+            mac_addresses: studentInfo.macAddresses || []
         });
 
         socket.emit('materials-list', getMaterialsForStudent(socket.id));
@@ -2806,6 +2894,111 @@ io.on('connection', (socket) => {
             return;
         }
         socket.emit('announcements-list', announcementsState.items.slice(-50).reverse().map(toTeacherAnnouncement));
+    });
+
+    // Remote power actions (shutdown / restart / logoff)
+    socket.on('power-action', (data) => {
+        const teacher = connectedUsers.teachers.get(socket.id);
+        if (!teacher) {
+            return;
+        }
+
+        const action = String((data && data.action) || '').toLowerCase();
+        if (!POWER_ACTIONS.has(action)) {
+            socket.emit('power-action-result', { ok: false, error: 'Invalid power action' });
+            return;
+        }
+
+        const delaySec = Math.max(0, Math.min(300, Math.round(Number(data && data.delaySec) || 0)));
+        const rawTargets = data && data.targetStudents;
+        let targetIds = [];
+        if (rawTargets === 'all') {
+            targetIds = Array.from(connectedUsers.students.keys());
+        } else if (Array.isArray(rawTargets)) {
+            targetIds = rawTargets.filter((id) => connectedUsers.students.has(id));
+        }
+        if (targetIds.length === 0) {
+            socket.emit('power-action-result', { ok: false, action, error: 'No target students' });
+            return;
+        }
+
+        const commandId = `pwr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        const payload = {
+            commandId,
+            action,
+            delaySec,
+            requesterName: teacher.name || 'Teacher',
+            requestedAt: Date.now()
+        };
+        targetIds.forEach((studentId) => {
+            io.to(studentId).emit('power-action', payload);
+        });
+
+        const summary = { ...payload, count: targetIds.length };
+        socket.emit('power-action-result', { ok: true, ...summary });
+        io.to('teachers').emit('power-action-sent', {
+            ...summary,
+            sourceTeacherId: socket.id,
+            sourceTeacherName: teacher.name || 'Teacher'
+        });
+    });
+
+    socket.on('power-action-ack', (data) => {
+        const student = connectedUsers.students.get(socket.id);
+        if (!student || !data) {
+            return;
+        }
+        io.to('teachers').emit('power-action-ack', {
+            commandId: data.commandId || null,
+            action: data.action || null,
+            success: data.success !== false,
+            error: data.error || null,
+            studentId: socket.id,
+            studentName: student.name || student.pcName || 'Student',
+            timestamp: Date.now()
+        });
+    });
+
+    // Wake-on-LAN (magic packet broadcast from the teacher PC)
+    socket.on('wake-on-lan', (data) => {
+        if (!connectedUsers.teachers.has(socket.id)) {
+            return;
+        }
+
+        const macs = new Set(normalizeMacList(data && data.macs));
+        const rawTargets = data && data.targetStudents;
+        if (rawTargets === 'all') {
+            connectedUsers.students.forEach((student) => {
+                normalizeMacList(student.macAddresses || []).forEach((mac) => macs.add(mac));
+            });
+        } else if (Array.isArray(rawTargets)) {
+            rawTargets.forEach((studentId) => {
+                const student = connectedUsers.students.get(studentId);
+                if (student) {
+                    normalizeMacList(student.macAddresses || []).forEach((mac) => macs.add(mac));
+                }
+            });
+        }
+
+        if (macs.size === 0) {
+            socket.emit('wake-on-lan-result', {
+                ok: false,
+                error: 'No MAC address found',
+                sent: [],
+                failed: []
+            });
+            return;
+        }
+
+        sendWakeOnLan(Array.from(macs)).then((result) => {
+            const ok = result.sent.length > 0;
+            socket.emit('wake-on-lan-result', {
+                ok,
+                sent: result.sent,
+                failed: result.failed,
+                error: ok ? null : ((result.failed[0] && result.failed[0].error) || 'Could not send Wake-on-LAN packet')
+            });
+        });
     });
 
     // Chat messaging

@@ -1735,7 +1735,8 @@ function connectToServer() {
 
             socket.emit('register-student', {
                 name: studentName,
-                pcName: pcName
+                pcName: pcName,
+                macAddresses: getLocalMacAddresses()
             });
 
             connectBtn.style.display = 'none';
@@ -1904,6 +1905,10 @@ function connectToServer() {
 
         socket.on('freeze-screen', () => {
             setScreenFrozen(true);
+        });
+
+        socket.on('power-action', (payload) => {
+            handleTeacherPowerAction(payload);
         });
 
         socket.on('unfreeze-screen', () => {
@@ -4174,6 +4179,116 @@ function dismissCurrentStudentAnnouncement(notifyServer) {
         okBtn.addEventListener('click', () => dismissCurrentStudentAnnouncement(true));
     }
 })();
+
+
+// ============================================================
+//  REMOTE POWER ACTIONS (student side)
+// ============================================================
+let activePowerAction = null;
+let powerActionTimer = null;
+
+function getLocalMacAddresses() {
+    const result = [];
+    try {
+        const interfaces = os.networkInterfaces();
+        Object.values(interfaces).forEach((list) => {
+            (list || []).forEach((entry) => {
+                if (!entry || entry.internal) return;
+                const mac = String(entry.mac || '').toUpperCase();
+                if (!/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(mac) || mac === '00:00:00:00:00:00') return;
+                if (!result.includes(mac)) result.push(mac);
+            });
+        });
+    } catch (_error) { /* ignore */ }
+    return result;
+}
+
+function getPowerActionTitle(action) {
+    const labels = {
+        shutdown: 'Shut Down',
+        restart: 'Restart',
+        logoff: 'Log Off'
+    };
+    const label = labels[action] || action;
+    return window.LABDESK_t ? window.LABDESK_t(label) : label;
+}
+
+function hidePowerOverlay() {
+    const overlay = document.getElementById('powerOverlay');
+    if (overlay) overlay.classList.remove('active');
+    if (powerActionTimer) {
+        clearInterval(powerActionTimer);
+        powerActionTimer = null;
+    }
+}
+
+function runActivePowerAction() {
+    if (!activePowerAction || activePowerAction.running) return;
+    activePowerAction.running = true;
+    if (powerActionTimer) {
+        clearInterval(powerActionTimer);
+        powerActionTimer = null;
+    }
+    const action = activePowerAction.action;
+    if (typeof ipcRenderer.invoke === 'function') {
+        ipcRenderer.invoke('execute-power-action', { action }).then((result) => {
+            if (!result || !result.success) {
+                const errorText = (result && result.error) || 'unknown error';
+                showNotification(`Power action failed: ${errorText}`);
+                addLog(`Power action failed: ${errorText}`);
+                activePowerAction = null;
+                hidePowerOverlay();
+            } else {
+                addLog(`Power action started: ${action}`);
+            }
+        }).catch((error) => {
+            showNotification(`Power action failed: ${error.message}`);
+            addLog(`Power action failed: ${error.message}`);
+            activePowerAction = null;
+            hidePowerOverlay();
+        });
+    }
+}
+
+function handleTeacherPowerAction(payload) {
+    if (!payload || !['shutdown', 'restart', 'logoff'].includes(payload.action)) return;
+    if (activePowerAction) return; // already counting down
+
+    const action = payload.action;
+    const delaySec = Math.max(0, Math.min(300, Number(payload.delaySec) || 0));
+    activePowerAction = {
+        action,
+        commandId: payload.commandId || null,
+        deadline: Date.now() + delaySec * 1000,
+        running: false
+    };
+
+    if (socket && socket.connected) {
+        socket.emit('power-action-ack', {
+            commandId: payload.commandId || null,
+            action,
+            success: true
+        });
+    }
+
+    const overlay = document.getElementById('powerOverlay');
+    const titleEl = document.getElementById('powerOverlayTitle');
+    const countEl = document.getElementById('powerOverlayCountdown');
+    if (titleEl) titleEl.textContent = getPowerActionTitle(action);
+    if (overlay) overlay.classList.add('active');
+
+    const update = () => {
+        if (!activePowerAction) return;
+        const left = Math.max(0, Math.ceil((activePowerAction.deadline - Date.now()) / 1000));
+        if (countEl) countEl.textContent = delaySec > 0 ? String(left) : '';
+        if (left <= 0) runActivePowerAction();
+    };
+    update();
+
+    if (delaySec > 0) {
+        powerActionTimer = setInterval(update, 250);
+    }
+}
 
 // Initialize
 console.log('Student app loaded');
