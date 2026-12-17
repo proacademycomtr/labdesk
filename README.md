@@ -32,6 +32,7 @@ Monitor, control, and lock down every PC in a computer lab from one teacher mach
   - [Option B — Run from Source](#option-b--run-from-source-developers)
 - [Usage](#usage)
 - [Building & Packaging](#building--packaging)
+- [REST API & CLI](#rest-api--cli)
 - [Troubleshooting](#troubleshooting)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
@@ -286,6 +287,56 @@ Platform notes:
 - **macOS** needs **Screen Recording** permission (System Settings > Privacy & Security > Screen Recording). The app asks for it at first start. Office preview and PowerPoint slide conversion use LibreOffice (`soffice`) when Microsoft Office is not available. Unsigned builds may need right-click > Open on first launch.
 - **Linux** uses LibreOffice (`soffice`) for Office preview/slide conversion and needs the `zip` package for ZIP exports. Screen capture and remote control need an X11 session; on Wayland they are limited. Auto-start writes `~/.config/autostart/labdesk-student.desktop`.
 - Build each target on its own OS. Cross-compiling from Windows to macOS or Linux is not supported.
+
+## REST API & CLI
+
+The LabDesk server exposes a JSON REST API under `/api/v1` and ships with a small CLI that uses it. Both talk to the same server as the Teacher app (default `http://localhost:3001`).
+
+### Authentication
+
+When the Teacher app starts the server it generates a per-PC teacher token and writes it to `labdesk-server-data/teacher-token.txt` inside the Electron user-data folder (or set `LABDESK_TEACHER_TOKEN`). Send the token with every `/api/v1` request in either header:
+
+- `X-LabDesk-Token: <token>`
+- `Authorization: Bearer <token>`
+
+The CLI finds the token file automatically, or pass `--token` / set `LABDESK_TOKEN`.
+
+### Endpoints
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/v1/health` | Server is up (no token needed) |
+| GET | `/api/v1/status` | Connected teacher/student counts and uptime |
+| GET | `/api/v1/students` | Connected students (id, name, PC, MAC addresses, ...) |
+| GET | `/api/v1/announcements` | Announcement history with read counts |
+| POST | `/api/v1/announcements` | Send a popup announcement (`title`, `message`, `durationSec`, `targets`: `"all"` or student ids) |
+| POST | `/api/v1/power` | Send `shutdown`, `restart` or `logoff` (`action`, `targets`, `delaySec`) |
+| POST | `/api/v1/wake-on-lan` | Send Wake-on-LAN packets (`targets` and/or `macs`) |
+
+Example:
+
+```bash
+curl -X POST http://localhost:3001/api/v1/announcements \
+  -H "Content-Type: application/json" \
+  -H "X-LabDesk-Token: $LABDESK_TOKEN" \
+  -d '{"title":"Break","message":"5 minute break","durationSec":30,"targets":"all"}'
+```
+
+### CLI
+
+```bash
+node cli/labdesk.js status
+node cli/labdesk.js students
+node cli/labdesk.js announce "Lab will close in 10 minutes" --title Notice --duration 30 --all
+node cli/labdesk.js power shutdown --students <id1>,<id2> --delay 60
+node cli/labdesk.js wake --all
+node cli/labdesk.js shared list
+node cli/labdesk.js shared upload ./worksheet.pdf --title "Worksheet 1"
+node cli/labdesk.js shared download <file-id> -o worksheet.pdf
+node cli/labdesk.js shared delete <file-id>
+```
+
+Run `npm link` in the repo root to install `labdesk` as a global command. Use `--server <url>` or `LABDESK_URL` for a remote server.
 
 ---
 

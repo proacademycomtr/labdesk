@@ -7,7 +7,8 @@
         "server": "cd server && node index.js",
         "teacher": "cd teacher-app && npm start",
         "student": "cd student-app && npm start",
-        "install-all": "npm install && cd server && npm install && cd ../teacher-app && npm install && cd ../student-app && npm install"
+        "install-all": "npm install && cd server && npm install && cd ../teacher-app && npm install && cd ../student-app && npm install",
+        "cli": "node cli/labdesk.js"
     },
     "keywords": [
         "electron",
@@ -25,5 +26,8 @@
         "electron": "^40.8.0",
         "electron-builder": "^26.8.1",
         "vite-plugin-electron": "^0.29.0"
+    },
+    "bin": {
+        "labdesk": "./cli/labdesk.js"
     }
 }
