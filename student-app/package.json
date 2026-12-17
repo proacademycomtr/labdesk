@@ -12,7 +12,10 @@
         "setup-control": "npm install",
         "pack": "electron-builder --dir",
         "dist": "electron-builder",
-        "dist:win": "electron-builder --win"
+        "dist:win": "electron-builder --win",
+        "dist:mac": "electron-builder --mac",
+        "dist:linux": "electron-builder --linux",
+        "dist:all": "electron-builder --win --mac --linux"
     },
     "keywords": [],
     "dependencies": {
@@ -90,6 +93,53 @@
         },
         "portable": {
             "artifactName": "LabDesk-Student-${version}-portable.${ext}"
+        },
+        "mac": {
+            "category": "public.app-category.education",
+            "target": [
+                {
+                    "target": "dmg",
+                    "arch": [
+                        "x64",
+                        "arm64"
+                    ]
+                },
+                {
+                    "target": "zip",
+                    "arch": [
+                        "x64",
+                        "arm64"
+                    ]
+                }
+            ],
+            "artifactName": "LabDesk-Student-${version}-mac-${arch}.${ext}",
+            "hardenedRuntime": false,
+            "gatekeeperAssess": false,
+            "extendInfo": {
+                "NSCameraUsageDescription": "LabDesk uses the camera for video lessons and monitoring.",
+                "NSMicrophoneUsageDescription": "LabDesk uses the microphone for voice chat and lessons.",
+                "NSAppleEventsUsageDescription": "LabDesk needs automation access to manage apps on this Mac."
+            }
+        },
+        "linux": {
+            "category": "Education",
+            "maintainer": "LabDesk <info@labdesk.local>",
+            "target": [
+                {
+                    "target": "AppImage",
+                    "arch": [
+                        "x64",
+                        "arm64"
+                    ]
+                },
+                {
+                    "target": "deb",
+                    "arch": [
+                        "x64"
+                    ]
+                }
+            ],
+            "artifactName": "LabDesk-Student-${version}-linux-${arch}.${ext}"
         }
     }
 }
