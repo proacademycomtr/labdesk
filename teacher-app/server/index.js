@@ -21,6 +21,10 @@ const io = socketIO(server, {
 });
 
 const PORT = Number(process.env.PORT) || 3001;
+// Shared secret only the real Teacher app knows (set by teacher-app/main.js via env,
+// persisted in the data dir). Stops any other device on the LAN from registering as a
+// teacher and seizing control of student PCs.
+const TEACHER_TOKEN = String(process.env.LABDESK_TEACHER_TOKEN || '');
 const DATA_DIR = process.env.LABDESK_DATA_DIR || __dirname;
 try {
     fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -855,6 +859,148 @@ function toTeacherAnnouncement(item) {
 
 loadAnnouncementsState();
 
+// ===== TEACHER ACTION HELPERS (shared by Socket.IO handlers and REST API) =====
+function getConnectedStudentList() {
+    return Array.from(connectedUsers.students.values()).map((student) => ({
+        id: student.id,
+        name: student.name || 'Student',
+        pcName: student.pcName || 'Unknown PC',
+        status: student.status || 'online',
+        connectedAt: student.connectedAt || null,
+        currentActivity: student.currentActivity || 'Idle',
+        macAddresses: Array.isArray(student.macAddresses) ? student.macAddresses.slice() : [],
+        rosterName: student.rosterName || null,
+        rosterId: student.rosterId || null
+    }));
+}
+
+function resolveTargetStudentIds(rawTargets) {
+    if (rawTargets === 'all') {
+        return Array.from(connectedUsers.students.keys());
+    }
+    if (Array.isArray(rawTargets)) {
+        return rawTargets.filter((id) => connectedUsers.students.has(id));
+    }
+    return [];
+}
+
+function dispatchPowerAction(options) {
+    const action = String((options && options.action) || '').toLowerCase();
+    if (!POWER_ACTIONS.has(action)) {
+        return { ok: false, status: 400, error: 'Invalid power action' };
+    }
+
+    const delaySec = Math.max(0, Math.min(300, Math.round(Number(options && options.delaySec) || 0)));
+    const targetIds = resolveTargetStudentIds(options && options.targets);
+    if (targetIds.length === 0) {
+        return { ok: false, status: 400, action, error: 'No target students' };
+    }
+
+    const commandId = `pwr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const requesterName = String((options && options.requesterName) || 'Teacher').trim().slice(0, 80) || 'Teacher';
+    const payload = {
+        commandId,
+        action,
+        delaySec,
+        requesterName,
+        requestedAt: Date.now()
+    };
+    targetIds.forEach((studentId) => {
+        io.to(studentId).emit('power-action', payload);
+    });
+
+    const summary = { ...payload, count: targetIds.length };
+    io.to('teachers').emit('power-action-sent', {
+        ...summary,
+        sourceTeacherId: (options && options.sourceId) || null,
+        sourceTeacherName: requesterName
+    });
+    return { ok: true, ...summary, targetIds };
+}
+
+async function dispatchWakeOnLan(options) {
+    const macs = new Set(normalizeMacList(options && options.macs));
+    const rawTargets = options && options.targets;
+    if (rawTargets === 'all') {
+        connectedUsers.students.forEach((student) => {
+            normalizeMacList(student.macAddresses || []).forEach((mac) => macs.add(mac));
+        });
+    } else if (Array.isArray(rawTargets)) {
+        rawTargets.forEach((studentId) => {
+            const student = connectedUsers.students.get(studentId);
+            if (student) {
+                normalizeMacList(student.macAddresses || []).forEach((mac) => macs.add(mac));
+            }
+        });
+    }
+
+    if (macs.size === 0) {
+        return { ok: false, status: 400, error: 'No MAC address found', sent: [], failed: [] };
+    }
+
+    const result = await sendWakeOnLan(Array.from(macs));
+    const ok = result.sent.length > 0;
+    return {
+        ok,
+        status: ok ? 200 : 502,
+        sent: result.sent,
+        failed: result.failed,
+        error: ok ? null : ((result.failed[0] && result.failed[0].error) || 'Could not send Wake-on-LAN packet')
+    };
+}
+
+function createAnnouncement(options) {
+    const opts = options || {};
+    const title = String(opts.title || '').trim().slice(0, 140) || 'Announcement';
+    const message = String(opts.message || '').trim().slice(0, 5000);
+    if (!message) {
+        return { ok: false, status: 400, error: 'Message is required' };
+    }
+
+    const durationSec = Math.max(0, Math.min(3600, Math.round(Number(opts.durationSec) || 0)));
+    const rawTargets = opts.targets;
+    const scope = rawTargets === 'all' ? 'all' : 'selected';
+    const targetIds = scope === 'selected' ? resolveTargetStudentIds(rawTargets) : [];
+    if (scope === 'selected' && targetIds.length === 0) {
+        return { ok: false, status: 400, error: 'Pick at least one student' };
+    }
+
+    const now = Date.now();
+    const item = {
+        id: `ann_${now}_${Math.random().toString(36).slice(2, 8)}`,
+        title,
+        message,
+        durationSec,
+        scope,
+        targetIds,
+        senderName: String(opts.senderName || 'Teacher').trim().slice(0, 80) || 'Teacher',
+        createdAt: now,
+        expiresAt: durationSec > 0 ? now + durationSec * 1000 : null,
+        dismissedByPc: {}
+    };
+
+    announcementsState.items.push(item);
+    if (announcementsState.items.length > ANNOUNCEMENT_HISTORY_LIMIT) {
+        announcementsState.items = announcementsState.items.slice(-ANNOUNCEMENT_HISTORY_LIMIT);
+    }
+    saveAnnouncementsState();
+
+    const publicPayload = toPublicAnnouncement(item);
+    if (scope === 'all') {
+        io.to('students').emit('announcement', publicPayload);
+    } else {
+        targetIds.forEach((studentId) => io.to(studentId).emit('announcement', publicPayload));
+    }
+
+    const teacherPayload = toTeacherAnnouncement(item);
+    io.to('teachers').emit('announcement-updated', { announcement: teacherPayload });
+    return {
+        ok: true,
+        announcement: teacherPayload,
+        recipients: scope === 'all' ? connectedUsers.students.size : targetIds.length
+    };
+}
+
 // Routes
 app.get('/', (req, res) => {
     res.json({
@@ -1025,6 +1171,94 @@ app.get('/api/announcements', (_req, res) => {
         .reverse()
         .map(toTeacherAnnouncement);
     res.json({ announcements: list });
+});
+
+// ===== REST API v1 (token-protected) =====
+function requireApiToken(req, res, next) {
+    if (!TEACHER_TOKEN) {
+        return next();
+    }
+    const headerToken = String(req.headers['x-labdesk-token'] || '').trim();
+    const authHeader = String(req.headers.authorization || '');
+    const bearer = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
+    if (headerToken === TEACHER_TOKEN || bearer === TEACHER_TOKEN) {
+        return next();
+    }
+    return res.status(401).json({
+        ok: false,
+        error: 'Unauthorized. Send the teacher token in X-LabDesk-Token or Authorization: Bearer <token>.'
+    });
+}
+
+app.get('/api/v1/health', (_req, res) => {
+    res.json({ ok: true, name: 'LabDesk', apiVersion: 'v1', time: new Date().toISOString() });
+});
+
+app.get('/api/v1/status', requireApiToken, (_req, res) => {
+    res.json({
+        ok: true,
+        connectedTeachers: connectedUsers.teachers.size,
+        connectedStudents: connectedUsers.students.size,
+        port: PORT,
+        platform: process.platform,
+        uptimeSec: Math.round(process.uptime()),
+        time: new Date().toISOString()
+    });
+});
+
+app.get('/api/v1/students', requireApiToken, (_req, res) => {
+    res.json({ ok: true, students: getConnectedStudentList() });
+});
+
+app.get('/api/v1/announcements', requireApiToken, (_req, res) => {
+    const list = announcementsState.items
+        .slice(-50)
+        .reverse()
+        .map(toTeacherAnnouncement);
+    res.json({ ok: true, announcements: list });
+});
+
+app.post('/api/v1/announcements', requireApiToken, (req, res) => {
+    const body = req.body || {};
+    const result = createAnnouncement({
+        title: body.title,
+        message: body.message,
+        durationSec: body.durationSec,
+        targets: body.targets != null ? body.targets : body.targetStudents,
+        senderName: body.senderName || 'API'
+    });
+    if (!result.ok) {
+        return res.status(result.status || 400).json({ ok: false, error: result.error });
+    }
+    return res.status(201).json({ ok: true, announcement: result.announcement, recipients: result.recipients });
+});
+
+app.post('/api/v1/power', requireApiToken, (req, res) => {
+    const body = req.body || {};
+    const result = dispatchPowerAction({
+        action: body.action,
+        delaySec: body.delaySec,
+        targets: body.targets != null ? body.targets : body.targetStudents,
+        requesterName: body.senderName || 'API',
+        sourceId: 'api'
+    });
+    if (!result.ok) {
+        const payload = { ok: false, error: result.error };
+        if (result.action) payload.action = result.action;
+        return res.status(result.status || 400).json(payload);
+    }
+    const { status, targetIds, ...payload } = result;
+    return res.json(payload);
+});
+
+app.post('/api/v1/wake-on-lan', requireApiToken, async (req, res) => {
+    const body = req.body || {};
+    const result = await dispatchWakeOnLan({
+        targets: body.targets != null ? body.targets : body.targetStudents,
+        macs: body.macs
+    });
+    const { status, ...payload } = result;
+    return res.status(result.ok ? 200 : (result.status || 400)).json(payload);
 });
 
 // ===== PowerPoint (.pptx/.ppt) -> PDF for the in-app slide viewer =====
@@ -2046,10 +2280,7 @@ app.get('/api/activity-report/export/csv', (_req, res) => {
 
 // Socket.IO connection handling
 // ===== AUTH =====
-// Shared secret only the real Teacher app knows (set by teacher-app/main.js via env,
-// persisted in the data dir). Stops any other device on the LAN from registering as a
-// teacher and seizing control of student PCs.
-const TEACHER_TOKEN = String(process.env.LABDESK_TEACHER_TOKEN || '');
+// TEACHER_TOKEN is defined near the top of this file.
 
 // Teacher-only events. A socket that hasn't authenticated as a teacher cannot invoke
 // them — so an attacker can't skip register-teacher and emit remote-control directly.
@@ -2827,57 +3058,22 @@ io.on('connection', (socket) => {
             return;
         }
 
-        const title = String((data && data.title) || '').trim().slice(0, 140) || 'Announcement';
-        const message = String((data && data.message) || '').trim().slice(0, 5000);
-        if (!message) {
-            socket.emit('announcement-error', { error: 'Message is required' });
-            return;
-        }
-
-        const durationSec = Math.max(0, Math.min(3600, Math.round(Number(data && data.durationSec) || 0)));
-        const rawTargets = data && data.targetStudents;
-        const scope = rawTargets === 'all' ? 'all' : 'selected';
-        const targetIds = Array.isArray(rawTargets)
-            ? rawTargets.filter((id) => connectedUsers.students.has(id))
-            : [];
-        if (scope === 'selected' && targetIds.length === 0) {
-            socket.emit('announcement-error', { error: 'Pick at least one student' });
-            return;
-        }
-
-        const now = Date.now();
-        const item = {
-            id: `ann_${now}_${Math.random().toString(36).slice(2, 8)}`,
-            title,
-            message,
-            durationSec,
-            scope,
-            targetIds: scope === 'selected' ? targetIds : [],
-            senderName: teacher.name || 'Teacher',
-            createdAt: now,
-            expiresAt: durationSec > 0 ? now + durationSec * 1000 : null,
-            dismissedByPc: {}
-        };
-
-        announcementsState.items.push(item);
-        if (announcementsState.items.length > ANNOUNCEMENT_HISTORY_LIMIT) {
-            announcementsState.items = announcementsState.items.slice(-ANNOUNCEMENT_HISTORY_LIMIT);
-        }
-        saveAnnouncementsState();
-
-        const publicPayload = toPublicAnnouncement(item);
-        if (scope === 'all') {
-            io.to('students').emit('announcement', publicPayload);
-        } else {
-            targetIds.forEach((studentId) => io.to(studentId).emit('announcement', publicPayload));
-        }
-
-        const teacherPayload = toTeacherAnnouncement(item);
-        socket.emit('announcement-sent', {
-            announcement: teacherPayload,
-            recipients: scope === 'all' ? connectedUsers.students.size : targetIds.length
+        const result = createAnnouncement({
+            title: data && data.title,
+            message: data && data.message,
+            durationSec: data && data.durationSec,
+            targets: data && data.targetStudents,
+            senderName: teacher.name || 'Teacher'
         });
-        io.to('teachers').emit('announcement-updated', { announcement: teacherPayload });
+        if (!result.ok) {
+            socket.emit('announcement-error', { error: result.error });
+            return;
+        }
+
+        socket.emit('announcement-sent', {
+            announcement: result.announcement,
+            recipients: result.recipients
+        });
     });
 
     socket.on('announcement-dismiss', (data) => {
@@ -2920,44 +3116,22 @@ io.on('connection', (socket) => {
             return;
         }
 
-        const action = String((data && data.action) || '').toLowerCase();
-        if (!POWER_ACTIONS.has(action)) {
-            socket.emit('power-action-result', { ok: false, error: 'Invalid power action' });
-            return;
-        }
-
-        const delaySec = Math.max(0, Math.min(300, Math.round(Number(data && data.delaySec) || 0)));
-        const rawTargets = data && data.targetStudents;
-        let targetIds = [];
-        if (rawTargets === 'all') {
-            targetIds = Array.from(connectedUsers.students.keys());
-        } else if (Array.isArray(rawTargets)) {
-            targetIds = rawTargets.filter((id) => connectedUsers.students.has(id));
-        }
-        if (targetIds.length === 0) {
-            socket.emit('power-action-result', { ok: false, action, error: 'No target students' });
-            return;
-        }
-
-        const commandId = `pwr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-        const payload = {
-            commandId,
-            action,
-            delaySec,
+        const result = dispatchPowerAction({
+            action: data && data.action,
+            delaySec: data && data.delaySec,
+            targets: data && data.targetStudents,
             requesterName: teacher.name || 'Teacher',
-            requestedAt: Date.now()
-        };
-        targetIds.forEach((studentId) => {
-            io.to(studentId).emit('power-action', payload);
+            sourceId: socket.id
         });
+        if (!result.ok) {
+            const payload = { ok: false, error: result.error };
+            if (result.action) payload.action = result.action;
+            socket.emit('power-action-result', payload);
+            return;
+        }
 
-        const summary = { ...payload, count: targetIds.length };
+        const { status, targetIds, ...summary } = result;
         socket.emit('power-action-result', { ok: true, ...summary });
-        io.to('teachers').emit('power-action-sent', {
-            ...summary,
-            sourceTeacherId: socket.id,
-            sourceTeacherName: teacher.name || 'Teacher'
-        });
     });
 
     socket.on('power-action-ack', (data) => {
@@ -2982,39 +3156,12 @@ io.on('connection', (socket) => {
             return;
         }
 
-        const macs = new Set(normalizeMacList(data && data.macs));
-        const rawTargets = data && data.targetStudents;
-        if (rawTargets === 'all') {
-            connectedUsers.students.forEach((student) => {
-                normalizeMacList(student.macAddresses || []).forEach((mac) => macs.add(mac));
-            });
-        } else if (Array.isArray(rawTargets)) {
-            rawTargets.forEach((studentId) => {
-                const student = connectedUsers.students.get(studentId);
-                if (student) {
-                    normalizeMacList(student.macAddresses || []).forEach((mac) => macs.add(mac));
-                }
-            });
-        }
-
-        if (macs.size === 0) {
-            socket.emit('wake-on-lan-result', {
-                ok: false,
-                error: 'No MAC address found',
-                sent: [],
-                failed: []
-            });
-            return;
-        }
-
-        sendWakeOnLan(Array.from(macs)).then((result) => {
-            const ok = result.sent.length > 0;
-            socket.emit('wake-on-lan-result', {
-                ok,
-                sent: result.sent,
-                failed: result.failed,
-                error: ok ? null : ((result.failed[0] && result.failed[0].error) || 'Could not send Wake-on-LAN packet')
-            });
+        dispatchWakeOnLan({
+            targets: data && data.targetStudents,
+            macs: data && data.macs
+        }).then((result) => {
+            const { status, ...payload } = result;
+            socket.emit('wake-on-lan-result', payload);
         });
     });
 
