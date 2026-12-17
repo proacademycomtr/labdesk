@@ -33,6 +33,7 @@ Monitor, control, and lock down every PC in a computer lab from one teacher mach
 - [Usage](#usage)
 - [Building & Packaging](#building--packaging)
 - [REST API & CLI](#rest-api--cli)
+- [System Service](#system-service)
 - [Troubleshooting](#troubleshooting)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
@@ -337,6 +338,34 @@ node cli/labdesk.js shared delete <file-id>
 ```
 
 Run `npm link` in the repo root to install `labdesk` as a global command. Use `--server <url>` or `LABDESK_URL` for a remote server.
+
+## System Service
+
+You can run the LabDesk server as an operating-system service. It starts at boot and keeps running without the Teacher app window. The service runs the same `teacher-app/server/index.js` and keeps its data (uploads, shared folder, announcements, teacher token) in the OS app-data folder.
+
+```bash
+node cli/labdesk.js service install          # install and start
+node cli/labdesk.js service status
+node cli/labdesk.js service logs
+node cli/labdesk.js service restart
+node cli/labdesk.js service stop
+node cli/labdesk.js service uninstall
+```
+
+Options for `install`:
+
+- `--port <port>` — server port (default `3001`).
+- `--data-dir <path>` — data folder. The default is the shared Teacher data folder (`labdesk-server-data`), so the REST API token and the CLI work the same way.
+- `--token <token>` — teacher token. By default the service reuses `teacher-token.txt` in the data folder, or creates one.
+- `--system` — install system-wide (needs root/admin; Linux: `/etc/systemd/system`, macOS: `/Library/LaunchDaemons`).
+
+Platform details:
+
+- **Linux**: systemd unit `labdesk-server.service`. A user install writes to `~/.config/systemd/user` and tries `loginctl enable-linger` so it starts at boot before login. A system install uses `/etc/systemd/system` and `/var/lib/labdesk/server-data`. Logs go to the systemd journal (`journalctl --user -u labdesk-server`).
+- **macOS**: launchd agent `com.labdesk.server` in `~/Library/LaunchAgents` (or `/Library/LaunchDaemons` with `--system`). Logs go to `logs/server.log` and `logs/server-error.log` in the data folder. If the repository is inside `Documents`, `Desktop` or `Downloads`, macOS may ask for Files and Folders access the first time the service starts. Allow it, or keep the repository in another folder.
+- **Windows**: scheduled task `LabDeskServer` that runs the server as `SYSTEM` at boot. Run the install from an Administrator terminal. Logs go to `logs\server.log` in the data folder.
+
+If the service is already using port `3001`, the Teacher app skips its own embedded server and uses the running one. The server dependencies must exist in `teacher-app` (`npm install --omit=dev`). If you install the service with a custom `--data-dir` or `--token`, start the Teacher app with the same `LABDESK_TEACHER_TOKEN` so its renderer can authenticate.
 
 ---
 

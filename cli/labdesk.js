@@ -4,6 +4,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { runServiceCommand } = require('./service');
 
 const VERSION = '1.0.0';
 const DEFAULT_URL = 'http://localhost:3001';
@@ -45,6 +46,14 @@ Commands:
       --description <text> File description
   shared download <id> [-o <file>]             Download a shared file
   shared delete <id>                           Delete a shared file
+  service install [options]                    Install and start the LabDesk server as an OS service
+      --port <port>        Server port (default: 3001)
+      --data-dir <path>    Server data folder (default: OS app-data folder)
+      --token <token>      Teacher token (default: reuse existing or generate)
+      --system             Install system-wide (root/admin; Linux and macOS)
+  service uninstall [--system]                 Stop and remove the service
+  service start|stop|restart|status            Control the installed service
+  service logs                                 Show recent server log lines
   help                                         Show this help
 `);
 }
@@ -64,6 +73,10 @@ function parseArgs(argv) {
         }
         if (arg === '--all') {
             flags.all = true;
+            continue;
+        }
+        if (arg === '--system') {
+            flags.system = true;
             continue;
         }
         if (arg === '-o' || arg === '--output') {
@@ -422,6 +435,11 @@ async function main() {
             return;
         }
         throw new Error('Usage: labdesk shared <list|upload|download|delete> ...');
+    }
+
+    if (command === 'service') {
+        await runServiceCommand(rest, flags);
+        return;
     }
 
     throw new Error(`Unknown command: ${command}. Run "labdesk help".`);
