@@ -1049,6 +1049,36 @@ function runExecFile(file, args, options) {
     });
 }
 
+function getSofficeCandidates() {
+    if (process.platform === 'win32') {
+        return [
+            'soffice',
+            'C:\\Program Files\\LibreOffice\\program\\soffice.exe',
+            'C:\\Program Files (x86)\\LibreOffice\\program\\soffice.exe'
+        ];
+    }
+    if (process.platform === 'darwin') {
+        return ['/Applications/LibreOffice.app/Contents/MacOS/soffice', 'soffice'];
+    }
+    return ['soffice', '/usr/bin/soffice', '/usr/lib/libreoffice/program/soffice', 'libreoffice'];
+}
+
+function createZipFromDir(srcDir, zipPath) {
+    const { execFileSync } = require('child_process');
+    if (process.platform === 'win32') {
+        const safeZip = zipPath.replace(/'/g, "''");
+        const safeSrc = path.join(srcDir, '*').replace(/'/g, "''");
+        execFileSync('powershell', [
+            '-NoProfile', '-Command',
+            `Compress-Archive -Path '${safeSrc}' -DestinationPath '${safeZip}' -Force`
+        ], { windowsHide: true });
+        return;
+    }
+    const resolvedZip = path.resolve(zipPath);
+    const entries = fs.readdirSync(srcDir).filter((name) => path.resolve(srcDir, name) !== resolvedZip);
+    execFileSync('zip', ['-q', '-r', resolvedZip, ...entries], { cwd: srcDir });
+}
+
 async function convertPptxToPdf(srcPath) {
     if (!fs.existsSync(slidesCacheDir)) {
         fs.mkdirSync(slidesCacheDir, { recursive: true });
@@ -1070,41 +1100,38 @@ async function convertPptxToPdf(srcPath) {
     }
 
     const task = (async () => {
-        // Attempt 1 — Microsoft PowerPoint via COM automation.
-        try {
-            const psScript = [
-                "$ErrorActionPreference='Stop'",
-                `$src='${srcPath.replace(/'/g, "''")}'`,
-                `$out='${outPdf.replace(/'/g, "''")}'`,
-                '$ppt = New-Object -ComObject PowerPoint.Application',
-                'try {',
-                '  $ppt.DisplayAlerts = 1',
-                '  $pres = $ppt.Presentations.Open($src, $true, $false, $false)',
-                '  $pres.SaveAs($out, 32)',
-                '  $pres.Close()',
-                '} finally {',
-                '  $ppt.Quit()',
-                '}'
-            ].join('\n');
+        // Attempt 1 — Microsoft PowerPoint via COM automation (Windows only).
+        if (process.platform === 'win32') {
+            try {
+                const psScript = [
+                    "$ErrorActionPreference='Stop'",
+                    `$src='${srcPath.replace(/'/g, "''")}'`,
+                    `$out='${outPdf.replace(/'/g, "''")}'`,
+                    '$ppt = New-Object -ComObject PowerPoint.Application',
+                    'try {',
+                    '  $ppt.DisplayAlerts = 1',
+                    '  $pres = $ppt.Presentations.Open($src, $true, $false, $false)',
+                    '  $pres.SaveAs($out, 32)',
+                    '  $pres.Close()',
+                    '} finally {',
+                    '  $ppt.Quit()',
+                    '}'
+                ].join('\n');
 
-            await runExecFile('powershell.exe', [
-                '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', psScript
-            ], { windowsHide: true, timeout: 120000, maxBuffer: 4 * 1024 * 1024 });
+                await runExecFile('powershell.exe', [
+                    '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', psScript
+                ], { windowsHide: true, timeout: 120000, maxBuffer: 4 * 1024 * 1024 });
 
-            if (fs.existsSync(outPdf)) {
-                return outPdf;
+                if (fs.existsSync(outPdf)) {
+                    return outPdf;
+                }
+            } catch (error) {
+                console.warn('[SLIDES] PowerPoint COM conversion failed:', error.message);
             }
-        } catch (error) {
-            console.warn('[SLIDES] PowerPoint COM conversion failed:', error.message);
         }
 
-        // Attempt 2 — LibreOffice headless.
-        const sofficeCandidates = [
-            'soffice',
-            'C:\\Program Files\\LibreOffice\\program\\soffice.exe',
-            'C:\\Program Files (x86)\\LibreOffice\\program\\soffice.exe'
-        ];
-        for (const exe of sofficeCandidates) {
+        // Attempt 2 — LibreOffice headless (Windows, macOS, Linux).
+        for (const exe of getSofficeCandidates()) {
             try {
                 await runExecFile(exe, [
                     '--headless', '--norestore', '--convert-to', 'pdf', '--outdir', slidesCacheDir, srcPath
@@ -1460,11 +1487,7 @@ app.get('/api/assignments/:id/zip', (req, res) => {
         const safeTitle = String(assignment.title || 'assignment').replace(/[\\/:*?"<>|]/g, '_').slice(0, 60);
         const zipName = `${safeTitle}-submissions.zip`;
         const zipPath = path.join(tmpDir, zipName);
-        const safeSrc = path.join(tmpDir, '*').replace(/'/g, "''");
-        execFileSync('powershell', [
-            '-NoProfile', '-Command',
-            `Compress-Archive -Path '${safeSrc}' -DestinationPath '${zipPath.replace(/'/g, "''")}' -Force`
-        ], { windowsHide: true });
+        createZipFromDir(tmpDir, zipPath);
 
         res.download(zipPath, zipName, () => {
             try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
@@ -1498,14 +1521,14 @@ async function convertOfficeToPdf(srcPath) {
         } else if (/\.(xls|xlsx|csv)$/i.test(ext)) {
             psScript = `$ErrorActionPreference='Stop'\n$x=New-Object -ComObject Excel.Application\ntry{$x.DisplayAlerts=$false\n$wb=$x.Workbooks.Open('${s}')\n$wb.ExportAsFixedFormat(0,'${o}')\n$wb.Close($false)}finally{$x.Quit()}`;
         }
-        if (psScript) {
+        if (psScript && process.platform === 'win32') {
             try {
                 await runExecFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', psScript],
                     { windowsHide: true, timeout: 120000, maxBuffer: 4 * 1024 * 1024 });
                 if (fs.existsSync(outPdf)) return outPdf;
             } catch (e) { console.warn('[OFFICE] COM convert failed:', e.message); }
         }
-        for (const exe of ['soffice', 'C:\\Program Files\\LibreOffice\\program\\soffice.exe', 'C:\\Program Files (x86)\\LibreOffice\\program\\soffice.exe']) {
+        for (const exe of getSofficeCandidates()) {
             try {
                 await runExecFile(exe, ['--headless', '--norestore', '--convert-to', 'pdf', '--outdir', officePdfCacheDir, srcPath],
                     { windowsHide: true, timeout: 120000, maxBuffer: 4 * 1024 * 1024 });
@@ -1604,13 +1627,7 @@ app.post('/api/course-zip', express.json(), (req, res) => {
             return res.status(404).json({ error: 'No matching files found' });
         }
 
-        // Use PowerShell Compress-Archive on Windows
-        const safeZip = zipPath.replace(/'/g, "''");
-        const safeSrc = path.join(tmpDir, '*').replace(/'/g, "''");
-        execSync(
-            `powershell -NoProfile -Command "Compress-Archive -Path '${safeSrc}' -DestinationPath '${safeZip}' -Force"`,
-            { windowsHide: true }
-        );
+        createZipFromDir(tmpDir, zipPath);
 
         const safeCourse = (courseName || 'course').replace(/[^a-z0-9_-]/gi, '_');
         res.setHeader('Content-Disposition', `attachment; filename="${safeCourse}-files.zip"`);

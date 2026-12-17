@@ -3370,6 +3370,14 @@ function escapeHtml(value) {
 });
 
 // File Download
+async function getDownloadsDirectory() {
+    try {
+        const dir = await ipcRenderer.invoke('get-downloads-dir');
+        if (typeof dir === 'string' && dir) return dir;
+    } catch (_error) { /* fall back */ }
+    return path.join(os.homedir(), 'Downloads');
+}
+
 async function downloadFile(fileInfo) {
     try {
         showNotification(`Downloading file: ${fileInfo.originalname}`);
@@ -3380,7 +3388,8 @@ async function downloadFile(fileInfo) {
         });
 
         // Save to Downloads folder
-        const downloadsPath = path.join(os.homedir(), 'Downloads');
+        const downloadsPath = await getDownloadsDirectory();
+        try { fs.mkdirSync(downloadsPath, { recursive: true }); } catch (_error) { /* ignore */ }
         const filePath = path.join(downloadsPath, fileInfo.originalname);
 
         fs.writeFileSync(filePath, response.data);
@@ -4012,7 +4021,7 @@ async function downloadStudentSharedFile(fileId) {
             responseType: 'arraybuffer',
             params: { name: file.originalName || file.storedName }
         });
-        const downloadsPath = path.join(os.homedir(), 'Downloads');
+        const downloadsPath = await getDownloadsDirectory();
         try { fs.mkdirSync(downloadsPath, { recursive: true }); } catch (_error) { /* ignore */ }
         const originalName = file.originalName || file.storedName || 'shared-file';
         let filePath = path.join(downloadsPath, originalName);

@@ -371,12 +371,34 @@ function createWindow() {
     });
 }
 
+function ensureMacScreenPermission() {
+    if (process.platform !== 'darwin') return;
+    try {
+        const { systemPreferences } = require('electron');
+        if (systemPreferences.getMediaAccessStatus('screen') === 'granted') return;
+        dialog.showMessageBox({
+            type: 'warning',
+            title: 'Screen Recording Permission',
+            message: 'LabDesk needs Screen Recording permission on macOS.',
+            detail: 'Open System Settings > Privacy & Security > Screen Recording and enable LabDesk, then restart the app.',
+            buttons: ['Open System Settings', 'Later'],
+            defaultId: 0,
+            cancelId: 1
+        }).then((result) => {
+            if (result.response === 0) {
+                shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture');
+            }
+        }).catch(() => {});
+    } catch (_error) { /* ignore */ }
+}
+
 app.on('ready', () => {
     // Required on Windows so chat toast notifications show the app name
     // (instead of "electron.app.Electron") and appear in the Action Center.
     if (process.platform === 'win32') {
         app.setAppUserModelId('com.labdesk.teacher');
     }
+    ensureMacScreenPermission();
     startEmbeddedServer();
     createWindow();
 });
@@ -614,13 +636,18 @@ ipcMain.handle('course-files-zip', async (_event, payload) => {
             return { ok: false, error: 'The files are missing on disk.' };
         }
 
-        const safeZip = save.filePath.replace(/'/g, "''");
-        const safeSrc = path.join(tmpDir, '*').replace(/'/g, "''");
         const { execFileSync } = require('child_process');
-        execFileSync('powershell', [
-            '-NoProfile', '-Command',
-            `Compress-Archive -Path '${safeSrc}' -DestinationPath '${safeZip}' -Force`
-        ], { windowsHide: true });
+        if (process.platform === 'win32') {
+            const safeZip = save.filePath.replace(/'/g, "''");
+            const safeSrc = path.join(tmpDir, '*').replace(/'/g, "''");
+            execFileSync('powershell', [
+                '-NoProfile', '-Command',
+                `Compress-Archive -Path '${safeSrc}' -DestinationPath '${safeZip}' -Force`
+            ], { windowsHide: true });
+        } else {
+            // macOS / Linux: use the system `zip` tool.
+            execFileSync('zip', ['-q', '-r', save.filePath, '.'], { cwd: tmpDir });
+        }
 
         fs.rmSync(tmpDir, { recursive: true, force: true });
         return { ok: true, path: save.filePath, count: copied };

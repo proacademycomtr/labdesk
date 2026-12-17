@@ -275,7 +275,12 @@ function applyLoginItemSettingsFromPrefs(prefs) {
         return setWindowsAutoStartTask(enabled, startHidden);
     }
 
-    // macOS / Linux: standard login item.
+    // Linux: XDG autostart entry. Electron's setLoginItemSettings is a no-op on Linux.
+    if (process.platform === 'linux') {
+        return setLinuxAutoStartEntry(enabled, startHidden);
+    }
+
+    // macOS: standard login item.
     const args = enabled && startHidden ? ['--background'] : [];
     try {
         if (!enabled) {
@@ -286,6 +291,34 @@ function applyLoginItemSettingsFromPrefs(prefs) {
         return { applied: true, enabled, startHidden };
     } catch (error) {
         console.warn('[STARTUP] setLoginItemSettings failed:', error.message);
+        return { applied: false, reason: error.message };
+    }
+}
+
+function setLinuxAutoStartEntry(enabled, startHidden) {
+    const autostartDir = path.join(os.homedir(), '.config', 'autostart');
+    const desktopFile = path.join(autostartDir, 'labdesk-student.desktop');
+    try {
+        if (!enabled) {
+            if (fs.existsSync(desktopFile)) fs.rmSync(desktopFile, { force: true });
+            return { applied: true, enabled: false, startHidden: false };
+        }
+        fs.mkdirSync(autostartDir, { recursive: true });
+        const quoted = process.execPath.replace(/'/g, "'\\''");
+        const execLine = `'${quoted}'${startHidden ? ' --background' : ''}`;
+        const content = [
+            '[Desktop Entry]',
+            'Type=Application',
+            'Name=LabDesk Student',
+            `Exec=${execLine}`,
+            'Terminal=false',
+            'X-GNOME-Autostart-enabled=true',
+            ''
+        ].join('\n');
+        fs.writeFileSync(desktopFile, content, 'utf8');
+        return { applied: true, enabled, startHidden };
+    } catch (error) {
+        console.warn('[STARTUP] Linux autostart failed:', error.message);
         return { applied: false, reason: error.message };
     }
 }
@@ -1976,6 +2009,27 @@ function hideFreezeOverlay() {
     freezeWindows = [];
 }
 
+function ensureMacScreenPermission() {
+    if (process.platform !== 'darwin') return;
+    try {
+        const { systemPreferences, dialog } = require('electron');
+        if (systemPreferences.getMediaAccessStatus('screen') === 'granted') return;
+        dialog.showMessageBox({
+            type: 'warning',
+            title: 'Screen Recording Permission',
+            message: 'LabDesk needs Screen Recording permission on macOS.',
+            detail: 'Open System Settings > Privacy & Security > Screen Recording and enable LabDesk, then restart the app.',
+            buttons: ['Open System Settings', 'Later'],
+            defaultId: 0,
+            cancelId: 1
+        }).then((result) => {
+            if (result.response === 0) {
+                shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture');
+            }
+        }).catch(() => {});
+    } catch (_error) { /* ignore */ }
+}
+
 app.on('ready', () => {
     // Installer hook: the NSIS installer runs `LabDeskStudent.exe --setup-autostart`
     // (already elevated during install) so the elevated auto-start Scheduled Task is
@@ -2017,6 +2071,7 @@ app.on('ready', () => {
     }
 
     loadStudentPrefs();
+    ensureMacScreenPermission();
     applyLoginItemSettingsFromPrefs(studentPrefs);
     launchInBackground = resolveLaunchInBackground();
     startRemoteControlHelper();
@@ -2180,18 +2235,41 @@ ipcMain.handle('show-chat-notification', (_event, payload) => {
 
 // Kill a process by PID — used by Exam Mode "App Lockdown" to close a
 // non-permitted app the student tried to use. Refuses to kill self.
+ipcMain.handle('get-downloads-dir', () => {
+    try {
+        return app.getPath('downloads');
+    } catch (_error) {
+        return path.join(os.homedir(), 'Downloads');
+    }
+});
+
 ipcMain.handle('kill-process', (_event, payload) => {
     const pid = parseInt(payload && payload.pid, 10);
     if (!pid || pid <= 0 || pid === process.pid) {
         return Promise.resolve({ ok: false, reason: 'invalid-or-self' });
     }
-    // Async (execFile, not execFileSync) so taskkill never blocks the main process
-    // event loop — keeps App Lockdown's foreground polling fast and responsive.
-    return new Promise((resolve) => {
-        const { execFile } = require('child_process');
-        execFile('taskkill', ['/PID', String(pid), '/F', '/T'], { windowsHide: true, timeout: 5000 }, (error) => {
-            resolve(error ? { ok: false, error: error.message } : { ok: true });
+    if (process.platform === 'win32') {
+        // Async (execFile, not execFileSync) so taskkill never blocks the main process
+        // event loop — keeps App Lockdown's foreground polling fast and responsive.
+        return new Promise((resolve) => {
+            const { execFile } = require('child_process');
+            execFile('taskkill', ['/PID', String(pid), '/F', '/T'], { windowsHide: true, timeout: 5000 }, (error) => {
+                resolve(error ? { ok: false, error: error.message } : { ok: true });
+            });
         });
+    }
+    // macOS / Linux: send SIGTERM, then SIGKILL if the process is still alive.
+    return new Promise((resolve) => {
+        try {
+            process.kill(pid, 'SIGTERM');
+        } catch (error) {
+            resolve({ ok: false, error: error.message });
+            return;
+        }
+        setTimeout(() => {
+            try { process.kill(pid, 0); process.kill(pid, 'SIGKILL'); } catch (_error) { /* already gone */ }
+            resolve({ ok: true });
+        }, 2000);
     });
 });
 

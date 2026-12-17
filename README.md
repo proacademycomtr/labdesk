@@ -259,24 +259,33 @@ A typical exam session, end to end:
 
 ## Building & Packaging
 
-Packaging uses **electron-builder** to produce an NSIS installer and a portable build for Windows x64. Run the build from within each app folder:
+Packaging uses **electron-builder**. Windows builds produce an NSIS installer and a portable app; macOS builds produce DMG and ZIP packages; Linux builds produce AppImage and `.deb` packages. Run the build from within each app folder:
 
 ```bash
 cd teacher-app
 npm install
 npx @electron/rebuild -f -w better-sqlite3   # teacher app only — native module
-npm run build                                 # check package.json "scripts" for the exact name
+npm run dist:win        # Windows x64 (NSIS + portable)
+npm run dist:mac        # macOS (dmg + zip, x64 + arm64)
+npm run dist:linux      # Linux (AppImage x64/arm64 + deb x64)
 ```
 
 ```bash
 cd student-app
 npm install
-npm run build
+npm run dist:win
+npm run dist:mac
+npm run dist:linux
 ```
 
-Artifacts are written to each app's `dist/` directory. Check the `scripts` and `build` blocks in each `package.json` for the exact script names and output targets configured in this repo.
+Artifacts are written to each app's `dist/` directory.
 
-> Builds must be produced on Windows x64 — the native modules and the PowerShell input helper are Windows-specific.
+Platform notes:
+
+- **Windows** has the full feature set (PowerPoint/Word/Excel COM conversion, PowerShell helpers, input locking, elevated auto-start).
+- **macOS** needs **Screen Recording** permission (System Settings > Privacy & Security > Screen Recording). The app asks for it at first start. Office preview and PowerPoint slide conversion use LibreOffice (`soffice`) when Microsoft Office is not available. Unsigned builds may need right-click > Open on first launch.
+- **Linux** uses LibreOffice (`soffice`) for Office preview/slide conversion and needs the `zip` package for ZIP exports. Screen capture and remote control need an X11 session; on Wayland they are limited. Auto-start writes `~/.config/autostart/labdesk-student.desktop`.
+- Build each target on its own OS. Cross-compiling from Windows to macOS or Linux is not supported.
 
 ---
 
