@@ -3278,6 +3278,16 @@ io.on('connection', (socket) => {
     });
 });
 
+// If a LabDesk service is already listening on this port, keep this process alive
+// in client-only mode instead of crashing the Teacher app.
+server.on('error', (error) => {
+    if (error && error.code === 'EADDRINUSE') {
+        console.warn(`[SERVER] Port ${PORT} is already in use. Assuming a LabDesk server (service) is already running on this port.`);
+        return;
+    }
+    throw error;
+});
+
 // Start server
 server.listen(PORT, () => {
     console.log('===========================================');
