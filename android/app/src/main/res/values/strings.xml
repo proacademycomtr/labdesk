@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LabDesk Student</string>
+
+    <string name="login_title">Connect to your classroom</string>
+    <string name="login_subtitle">Enter the teacher PC address on your lab network.</string>
+    <string name="label_server">Server address</string>
+    <string name="hint_server">http://192.168.10.10:3001</string>
+    <string name="label_student_name">Student name</string>
+    <string name="label_pc_name">Device name (PC name)</string>
+    <string name="btn_connect">Connect</string>
+    <string name="btn_connecting">Connecting…</string>
+    <string name="status_disconnected">Not connected</string>
+    <string name="status_connecting">Connecting…</string>
+    <string name="error_server_required">Enter the server address.</string>
+    <string name="error_name_required">Enter the student name.</string>
+    <string name="error_pc_required">Enter the device name.</string>
+    <string name="error_connection">Could not connect. Check the server address and the network.</string>
+    <string name="login_note">The app connects only to the server you enter, on your local network.</string>
+
+    <string name="tab_chat">Chat</string>
+    <string name="tab_shared">Shared</string>
+    <string name="tab_assignments">Assignments</string>
+    <string name="tab_device">Device</string>
+
+    <string name="chat_hint">Message…</string>
+    <string name="btn_send">Send</string>
+    <string name="chat_empty">No messages yet.</string>
+    <string name="chat_you">You</string>
+
+    <string name="shared_empty">No shared files.</string>
+    <string name="btn_download">Download</string>
+    <string name="btn_upload">Share file</string>
+    <string name="btn_refresh">Refresh</string>
+    <string name="shared_uploading">Uploading…</string>
+    <string name="shared_uploaded">File shared.</string>
+    <string name="download_done">Saved to: %1$s</string>
+    <string name="download_failed">Download failed.</string>
+    <string name="file_open">Open</string>
+
+    <string name="assignments_empty">No assignments.</string>
+    <string name="assignment_due">Due: %1$s</string>
+    <string name="assignment_no_due">No deadline</string>
+    <string name="assignment_allowed">Allowed types: %1$s</string>
+    <string name="assignment_left">Attempts left: %1$s</string>
+    <string name="assignment_unlimited">Unlimited attempts</string>
+    <string name="assignment_submitted">Submitted: %1$s</string>
+    <string name="assignment_not_submitted">Not submitted</string>
+    <string name="assignment_late">Late</string>
+    <string name="btn_submit">Submit file</string>
+    <string name="submit_sent">Submission sent.</string>
+    <string name="submit_failed">Submission failed: %1$s</string>
+    <string name="assignments_load_failed">Could not load assignments: %1$s</string>
+
+    <string name="device_screen_title">Screen sharing</string>
+    <string name="device_screen_desc">Let the teacher see this device screen. Android asks for permission each time you start.</string>
+    <string name="btn_start_share">Start screen sharing</string>
+    <string name="btn_stop_share">Stop screen sharing</string>
+    <string name="screen_share_active">Screen sharing is active.</string>
+    <string name="screen_share_inactive">Screen sharing is off.</string>
+    <string name="screen_share_denied">Screen capture permission was denied.</string>
+    <string name="device_info_title">Connection</string>
+    <string name="device_server">Server: %1$s</string>
+    <string name="device_account">Student: %1$s (%2$s)</string>
+    <string name="device_note_title">Android limits</string>
+    <string name="device_note">Screen sharing needs your permission. OS-level limits such as blocking apps, USB locks, input lock, and power actions need device-owner mode, so this client shows a notice instead of applying them.</string>
+    <string name="btn_disconnect">Disconnect</string>
+
+    <string name="announce_ok">OK</string>
+    <string name="announce_title_default">Announcement</string>
+    <string name="freeze_title">Screen frozen</string>
+    <string name="freeze_message">Your teacher froze this screen.</string>
+    <string name="input_lock_message">The teacher locked input.</string>
+    <string name="exam_banner">Exam mode is active</string>
+    <string name="exam_timer_banner">Exam mode is active — time left: %1$s</string>
+    <string name="power_title">Power action</string>
+    <string name="power_message">The teacher requested: %1$s. Android apps cannot run this action without device-owner mode.</string>
+    <string name="power_ack_error">Power actions are not supported on Android</string>
+    <string name="teacher_share_title">Teacher screen</string>
+    <string name="teacher_share_waiting">Waiting for the teacher screen…</string>
+    <string name="conn_lost">Connection lost. Reconnecting…</string>
+    <string name="conn_connected">Connected</string>
+    <string name="picker_share_title">Pick a file to share</string>
+    <string name="picker_submit_title">Pick a file to submit</string>
+    <string name="upload_failed">Upload failed: %1$s</string>
+    <string name="server_choice_title">Shared file</string>
+
+    <string name="notification_channel_name">LabDesk connection</string>
+    <string name="notification_channel_capture">Screen sharing</string>
+    <string name="notification_title">LabDesk is connected</string>
+    <string name="notification_text">Connected to %1$s</string>
+    <string name="notification_capture_title">Screen sharing is active</string>
+    <string name="notification_capture_text">Your screen is visible to the teacher.</string>
+    <string name="action_stop">Stop</string>
+
+    <string name="unsupported_feature">This feature is not available on Android.</string>
+    <string name="screen_request_sent">Screen frame sent.</string>
+    <string name="emulator_note">Student device</string>
+</resources>

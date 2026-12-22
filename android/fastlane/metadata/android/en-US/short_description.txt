@@ -1,0 +1,1 @@
+Classroom client for LabDesk: chat, shared files, assignments, screen share.

@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Contribution guidelines, code of conduct, security policy, and GitHub issue/PR templates
+- Android student client (`android/`): Socket.IO connection, announcements, chat, shared folder download/upload, assignment submission, opt-in MediaProjection screen sharing, teacher screen view, freeze/input-lock overlay, exam banner and timer
+- Google Play publishing files: fastlane listing metadata and graphics (en-US, tr-TR), bilingual privacy policy, release signing configuration, Android CI workflow, and store publishing guide
+- Android app icons (adaptive icon, notification icon, legacy mipmaps) and store icon/feature graphic
 
 ### Changed
 

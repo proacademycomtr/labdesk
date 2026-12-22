@@ -1,0 +1,25 @@
+# Dependencies and logs
+node_modules/
+*.log
+.DS_Store
+
+# LabDesk local data
+teacher-app/server/shared-folder.json
+teacher-app/server/announcements.json
+teacher-app/server/assignments.json
+teacher-app/server/*.db
+teacher-app/server/uploads/
+teacher-app/server/chat-uploads/
+teacher-app/server/assignments/
+teacher-app/server/.env
+
+# Android build output and signing secrets
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/keystore.properties
+android/*.jks
+android/*.keystore
+*.aab
+*.apk

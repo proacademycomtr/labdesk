@@ -1,0 +1,13 @@
+LabDesk Student connects a tablet or phone to your school's self-hosted LabDesk classroom server on the local network.
+
+With LabDesk Student you can:
+- Receive teacher announcements as pop-up messages.
+- Chat with the teacher.
+- Browse and download shared class files, and upload your own files to the shared folder.
+- See assignments, check deadlines and allowed file types, and submit your work.
+- Share your screen with the teacher when you allow it. Android asks for permission each time screen sharing starts.
+- View the teacher's shared screen during a lesson.
+
+The app connects only to the server address you enter. LabDesk runs on your school's LAN: there is no cloud account, no advertising and no analytics.
+
+Some desktop features, such as app blocking, USB locks and remote power actions, need device-owner mode on Android. The app shows a notice for these requests instead of applying them.
