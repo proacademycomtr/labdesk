@@ -44,11 +44,11 @@ jobs:
 
       - name: Install teacher dependencies
         working-directory: teacher-app
-        run: npm ci --no-audit --no-fund
+        run: npm ci --omit=optional --no-audit --no-fund
 
       - name: Install student dependencies
         working-directory: student-app
-        run: npm ci --no-audit --no-fund
+        run: npm ci --omit=optional --no-audit --no-fund
 
       - name: Build teacher installers
         working-directory: teacher-app
