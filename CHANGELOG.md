@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Download website in `docs/` (Turkish and English) with platform downloads for Windows, macOS and Linux, Google Play and App Store ("coming soon") entries, a teacher-IP student page generator, and QR codes
+- GitHub Actions workflow `.github/workflows/release.yml` that builds desktop installers for Windows, macOS and Linux and publishes fixed-name assets to GitHub Releases
+- `labdesk://setup?server=...` protocol link in LabDesk Student: setup links save the teacher server address and auto-connect without typing an IP
+- Student app installer script (`student-app/build/installer.nsh`), app icons for the desktop builds, and `protocols` registration in electron-builder
 - Contribution guidelines, code of conduct, security policy, and GitHub issue/PR templates
 - Android student client (`android/`): Socket.IO connection, announcements, chat, shared folder download/upload, assignment submission, opt-in MediaProjection screen sharing, teacher screen view, freeze/input-lock overlay, exam banner and timer
 - Google Play publishing files: fastlane listing metadata and graphics (en-US, tr-TR), bilingual privacy policy, release signing configuration, Android CI workflow, and store publishing guide

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LabDesk Student kurulum sayfası — öğretmeninizin sunucusuna tek tıkla bağlanın.">
+  <title>LabDesk Student — Öğrenci Kurulumu</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="student" data-title-key="site_title_student">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4f8ff7"/><rect x="7" y="8" width="18" height="12" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 24h8M16 20v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>LabDesk</span>
+      </a>
+      <nav class="site-nav" aria-label="Ana menü">
+        <a href="./index.html#download" data-i18n="nav_download">İndir</a>
+        <a href="./index.html#student-page" data-i18n="nav_student_page">Öğrenci Sayfası</a>
+        <a href="./index.html#help" data-i18n="nav_help">Nasıl Çalışır?</a>
+        <a href="https://github.com/proacademycomtr/labdesk" target="_blank" rel="noopener" data-i18n="nav_github">GitHub</a>
+      </nav>
+      <div class="header-spacer"></div>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="tr">TR</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container narrow student-main">
+    <div id="studentMissing" class="card state-card" hidden>
+      <h1 data-i18n="student_missing_title">Sunucu adresi bulunamadı</h1>
+      <p data-i18n="student_missing_lead">Bu sayfaya öğretmeninizin oluşturduğu bağlantı ile gelmelisiniz. Öğretmeniniz sizin için bir öğrenci sayfası oluşturabilir.</p>
+      <a class="btn btn-primary" href="./index.html#student-page" data-i18n="student_missing_cta">Öğrenci Sayfası Oluştur</a>
+    </div>
+
+    <div id="studentContent" hidden>
+      <section class="card student-hero">
+        <span class="badge" data-i18n="student_badge">Öğrenci Kurulumu</span>
+        <h1 data-i18n="student_title">Öğretmenine tek tıkla bağlan</h1>
+        <p class="lead" data-i18n="student_lead">LabDesk Student'ı kurun, sonra aşağıdaki düğmeye basın. Sunucu adresi otomatik kaydedilir; IP adresi yazmanıza gerek kalmaz.</p>
+        <div class="server-chip">
+          <span data-i18n="student_server_label">Öğretmen sunucusu:</span>
+          <strong id="studentServerLabel"></strong>
+        </div>
+        <div>
+          <a id="connectAppBtn" class="btn btn-primary btn-large" href="#" data-i18n="student_connect">Uygulamayı Aç ve Bağlan</a>
+        </div>
+        <p class="hint" data-i18n="student_connect_hint">Düğme LabDesk Student uygulamasını açar. Tarayıcı "Uygulamayı aç" diye sorarsa izin verin. Uygulama henüz kurulu değilse önce aşağıdan indirin.</p>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="student_steps_title">Adımlar</h2>
+        <ol class="steps">
+          <li><strong data-i18n="student_step_1_t">1. Programı indirin ve kurun</strong><span data-i18n="student_step_1_d">Aşağıdaki Windows, macOS veya Linux sürümünü indirip kurun.</span></li>
+          <li><strong data-i18n="student_step_2_t">2. Bu sayfadaki "Uygulamayı Aç ve Bağlan" düğmesine basın</strong><span data-i18n="student_step_2_d">Öğretmeninizin sunucu adresi uygulamaya otomatik kaydedilir ve bağlantı başlar.</span></li>
+          <li><strong data-i18n="student_step_3_t">3. Hazırsınız</strong><span data-i18n="student_step_3_d">Bilgisayar adı otomatik gelir; isterseniz uygulamada değiştirebilirsiniz. Sonraki açılışlarda IP adresi tekrar sorulmaz.</span></li>
+        </ol>
+      </section>
+
+      <section class="card student-downloads">
+        <h2 data-i18n="student_download_title">LabDesk Student indir</h2>
+        <p class="hint" data-i18n="student_download_lead">Kurulumdan sonra bu sayfaya dönüp "Uygulamayı Aç ve Bağlan" düğmesine basın.</p>
+
+        <div class="platform-row">
+          <div class="platform-info">
+            <span class="os os-win">Win</span>
+            <div><strong data-i18n="os_windows">Windows</strong><small data-i18n="os_windows_note">64-bit kurulum dosyası</small></div>
+          </div>
+          <div class="platform-actions">
+            <a class="btn btn-download btn-small" data-download="student-win" href="#" data-i18n="btn_download">İndir</a>
+          </div>
+        </div>
+
+        <div class="platform-row">
+          <div class="platform-info">
+            <span class="os os-mac">Mac</span>
+            <div><strong>macOS</strong><small data-i18n="os_macos_note">DMG dosyası</small></div>
+          </div>
+          <div class="platform-actions">
+            <a class="btn btn-download btn-small" data-download="student-mac-arm" href="#">Apple Silicon</a>
+            <a class="btn btn-download btn-small" data-download="student-mac-intel" href="#">Intel</a>
+          </div>
+        </div>
+
+        <div class="platform-row">
+          <div class="platform-info">
+            <span class="os os-linux">Lnx</span>
+            <div><strong>Linux</strong><small data-i18n="os_linux_note">AppImage ve .deb (x64)</small></div>
+          </div>
+          <div class="platform-actions">
+            <a class="btn btn-download btn-small" data-download="student-linux-appimage" href="#">AppImage</a>
+            <a class="btn btn-download btn-small" data-download="student-linux-deb" href="#">.deb</a>
+          </div>
+        </div>
+
+        <div class="platform-row">
+          <div class="platform-info">
+            <span class="os os-android">Play</span>
+            <div><strong>Google Play</strong><small data-i18n="os_android_note">Android öğrenci uygulaması</small></div>
+          </div>
+          <div class="platform-actions">
+            <a class="btn btn-download btn-small" data-store="play" href="#" data-i18n="store_play_cta">Google Play'den al</a>
+          </div>
+        </div>
+
+        <div class="platform-row">
+          <div class="platform-info">
+            <span class="os os-ios">iOS</span>
+            <div><strong>App Store</strong><small data-i18n="os_ios_note">iPhone ve iPad</small></div>
+          </div>
+          <div class="platform-actions">
+            <a class="btn btn-download btn-small" data-store="appstore" href="#" data-i18n="store_appstore_cta">App Store'dan al</a>
+          </div>
+        </div>
+      </section>
+
+      <p class="hint" data-i18n="download_note_signing">Kurulum dosyaları henüz imzasız. Windows'ta SmartScreen "Daha fazla bilgi → Yine de çalıştır" diyebilir. macOS'ta ilk açılışta uygulamaya sağ tıklayıp "Aç" seçin.</p>
+      <p class="back"><a href="./index.html" data-i18n="student_back">← Ana sayfaya dön</a></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span data-i18n="footer_note">LabDesk — okulunuzun kendi ağında çalışır, verileriniz sizde kalır.</span>
+      <div class="footer-links">
+        <a href="https://github.com/proacademycomtr/labdesk" target="_blank" rel="noopener" data-i18n="footer_github">GitHub deposu</a>
+        <a href="https://github.com/proacademycomtr/labdesk/releases" target="_blank" rel="noopener" data-i18n="footer_releases">Sürümler</a>
+        <a href="https://github.com/proacademycomtr/labdesk/blob/main/android/PRIVACY.md" target="_blank" rel="noopener" data-i18n="footer_privacy">Gizlilik Politikası</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

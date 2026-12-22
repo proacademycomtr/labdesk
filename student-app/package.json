@@ -39,6 +39,14 @@
     },
     "build": {
         "appId": "com.labdesk.student",
+    "protocols": [
+      {
+        "name": "LabDesk Setup",
+        "schemes": [
+          "labdesk"
+        ]
+      }
+    ],
         "productName": "LabDesk Student",
         "executableName": "LabDeskStudent",
         "copyright": "Copyright © LabDesk",
@@ -96,6 +104,7 @@
         },
         "mac": {
             "category": "public.app-category.education",
+      "icon": "build/icon.png",
             "target": [
                 {
                     "target": "dmg",
@@ -123,6 +132,7 @@
         },
         "linux": {
             "category": "Education",
+      "icon": "build/icon.png",
             "maintainer": "LabDesk <info@labdesk.local>",
             "target": [
                 {

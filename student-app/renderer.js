@@ -5,6 +5,7 @@ const { ipcRenderer, shell, desktopCapturer } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const Peer = require('simple-peer');
+const { normalizeServerUrl: normalizeSetupServerUrl } = require('./setup-link');
 
 let screenshot = null;
 let activePeer = null;
@@ -1608,6 +1609,51 @@ function setupStartupPreferenceHandlers() {
     }
 }
 
+// ===================================================
+// SETUP LINK (labdesk://setup?server=...)
+// The teacher's web page builds this link. Apply the server address and keep it
+// saved so the student never types an IP.
+// ===================================================
+let setupLinkConnectTimer = null;
+
+function applySetupServerUrl(rawUrl, options = {}) {
+    const normalized = normalizeSetupServerUrl(rawUrl);
+    if (!normalized) {
+        return false;
+    }
+
+    serverUrl = normalized;
+    if (serverAddressInput) {
+        serverAddressInput.value = normalized;
+    }
+    try { localStorage.setItem('serverUrl', normalized); } catch (_) { /* ignore */ }
+    try { ipcRenderer.send('report-server-url', normalized); } catch (_) { /* ignore */ }
+    addLog(`Teacher server set by setup link: ${normalized}`);
+
+    if (options.connect) {
+        clearTimeout(setupLinkConnectTimer);
+        setupLinkConnectTimer = setTimeout(() => {
+            if ((serverAddressInput.value || '').trim()) {
+                connectToServer();
+            }
+        }, 350);
+    }
+    return true;
+}
+
+async function consumePendingSetupServerUrl() {
+    try {
+        const pending = await ipcRenderer.invoke('consume-setup-server-url');
+        if (pending) {
+            applySetupServerUrl(pending, { connect: false });
+        }
+    } catch (_) { /* main process has no setup-link support */ }
+}
+
+ipcRenderer.on('setup-server-url', (_event, rawUrl) => {
+    applySetupServerUrl(rawUrl, { connect: true });
+});
+
 // Initialize
 initStudentDrawingCanvas();
 initializeServerUrl();
@@ -1632,9 +1678,11 @@ if (!studentNameInput.value.trim()) {
 }
 
 setupStartupPreferenceHandlers();
-loadStartupPrefsIntoUI().then((payload) => {
-    tryAutoConnectOnLaunch(payload);
-});
+consumePendingSetupServerUrl()
+    .then(() => loadStartupPrefsIntoUI())
+    .then((payload) => {
+        tryAutoConnectOnLaunch(payload);
+    });
 
 // Startup failsafe: if this launch never reaches a server within the grace period
 // (e.g. the app was relaunched by the watchdog after the teacher app was closed,

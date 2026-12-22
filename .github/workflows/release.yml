@@ -1,0 +1,134 @@
+name: Build Desktop Releases
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win
+            script: dist:win
+          - os: macos-latest
+            platform: mac
+            script: dist:mac
+          - os: ubuntu-latest
+            platform: linux
+            script: dist:linux
+    runs-on: ${{ matrix.os }}
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: |
+            teacher-app/package-lock.json
+            student-app/package-lock.json
+
+      - name: Install Linux packaging tools
+        if: matrix.platform == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y fakeroot rpm
+
+      - name: Install teacher dependencies
+        working-directory: teacher-app
+        run: npm ci --no-audit --no-fund
+
+      - name: Install student dependencies
+        working-directory: student-app
+        run: npm ci --no-audit --no-fund
+
+      - name: Build teacher installers
+        working-directory: teacher-app
+        run: npm run ${{ matrix.script }} -- --publish never
+
+      - name: Build student installers
+        working-directory: student-app
+        run: npm run ${{ matrix.script }} -- --publish never
+
+      - name: Upload installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.platform }}
+          if-no-files-found: error
+          path: |
+            teacher-app/dist/*.exe
+            teacher-app/dist/*.dmg
+            teacher-app/dist/*.AppImage
+            teacher-app/dist/*.deb
+            student-app/dist/*.exe
+            student-app/dist/*.dmg
+            student-app/dist/*.AppImage
+            student-app/dist/*.deb
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Collect release files with fixed names
+        id: collect
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          version=$(node -p "require('./student-app/package.json').version")
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            tag="${GITHUB_REF_NAME}"
+          else
+            tag="v${version}"
+          fi
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+
+          pick() {
+            local label="$1"; shift
+            local file=""
+            local pattern
+            for pattern in "$@"; do
+              file=$(find artifacts -type f -name "${pattern}" | sort | head -n 1 || true)
+              if [[ -n "${file}" ]]; then break; fi
+            done
+            if [[ -z "${file}" ]]; then
+              echo "::error::Missing release file: ${label} (tried: $*)"
+              return 1
+            fi
+            cp "${file}" "release/${label}"
+          }
+
+          pick LabDesk-Teacher-Windows-x64.exe 'LabDesk-Teacher-Setup-*.exe'
+          pick LabDesk-Student-Windows-x64.exe 'LabDesk-Student-Setup-*.exe'
+          pick LabDesk-Teacher-macOS-arm64.dmg 'LabDesk-Teacher-*-mac-arm64.dmg'
+          pick LabDesk-Teacher-macOS-x64.dmg 'LabDesk-Teacher-*-mac-x64.dmg'
+          pick LabDesk-Student-macOS-arm64.dmg 'LabDesk-Student-*-mac-arm64.dmg'
+          pick LabDesk-Student-macOS-x64.dmg 'LabDesk-Student-*-mac-x64.dmg'
+          pick LabDesk-Teacher-Linux-x64.AppImage 'LabDesk-Teacher-*-linux-x64.AppImage' 'LabDesk-Teacher-*-linux-x86_64.AppImage'
+          pick LabDesk-Teacher-Linux-x64.deb 'LabDesk-Teacher-*-linux-x64.deb' 'LabDesk-Teacher-*-linux-amd64.deb'
+          pick LabDesk-Student-Linux-x64.AppImage 'LabDesk-Student-*-linux-x64.AppImage' 'LabDesk-Student-*-linux-x86_64.AppImage'
+          pick LabDesk-Student-Linux-x64.deb 'LabDesk-Student-*-linux-x64.deb' 'LabDesk-Student-*-linux-amd64.deb'
+          ls -lh release
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.collect.outputs.tag }}
+          name: LabDesk ${{ steps.collect.outputs.tag }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: release/*
