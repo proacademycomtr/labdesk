@@ -2,6 +2,7 @@
     "name": "teacher-app",
     "version": "1.0.0",
     "description": "Teacher Desktop Application for Lab Management (LabDesk Teacher) — bundles its own LabDesk server.",
+    "homepage": "https://proacademycomtr.github.io/labdesk/",
     "main": "main.js",
     "author": "LabDesk",
     "license": "ISC",

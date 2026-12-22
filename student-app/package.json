@@ -2,6 +2,7 @@
     "name": "student-app",
     "version": "1.0.0",
     "description": "Student Desktop Application for Lab Management (LabDesk Student)",
+    "homepage": "https://proacademycomtr.github.io/labdesk/",
     "main": "main.js",
     "author": "LabDesk",
     "license": "ISC",
