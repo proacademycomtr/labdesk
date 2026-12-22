@@ -86,6 +86,7 @@ jobs:
 
   release:
     needs: build
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -123,12 +124,27 @@ jobs:
             cp "${file}" "release/${label}"
           }
 
+          pick_optional() {
+            local label="$1"; shift
+            local file=""
+            local pattern
+            for pattern in "$@"; do
+              file=$(find artifacts -type f -name "${pattern}" | sort | head -n 1 || true)
+              if [[ -n "${file}" ]]; then break; fi
+            done
+            if [[ -z "${file}" ]]; then
+              echo "::warning::Skipping missing optional release file: ${label}"
+              return 0
+            fi
+            cp "${file}" "release/${label}"
+          }
+
           pick LabDesk-Teacher-Windows-x64.exe 'LabDesk-Teacher-Setup-*.exe'
           pick LabDesk-Student-Windows-x64.exe 'LabDesk-Student-Setup-*.exe'
-          pick LabDesk-Teacher-macOS-arm64.dmg 'LabDesk-Teacher-*-mac-arm64.dmg'
-          pick LabDesk-Teacher-macOS-x64.dmg 'LabDesk-Teacher-*-mac-x64.dmg'
-          pick LabDesk-Student-macOS-arm64.dmg 'LabDesk-Student-*-mac-arm64.dmg'
-          pick LabDesk-Student-macOS-x64.dmg 'LabDesk-Student-*-mac-x64.dmg'
+          pick_optional LabDesk-Teacher-macOS-arm64.dmg 'LabDesk-Teacher-*-mac-arm64.dmg'
+          pick_optional LabDesk-Teacher-macOS-x64.dmg 'LabDesk-Teacher-*-mac-x64.dmg'
+          pick_optional LabDesk-Student-macOS-arm64.dmg 'LabDesk-Student-*-mac-arm64.dmg'
+          pick_optional LabDesk-Student-macOS-x64.dmg 'LabDesk-Student-*-mac-x64.dmg'
           pick LabDesk-Teacher-Linux-x64.AppImage 'LabDesk-Teacher-*-linux-x64.AppImage' 'LabDesk-Teacher-*-linux-x86_64.AppImage'
           pick LabDesk-Teacher-Linux-x64.deb 'LabDesk-Teacher-*-linux-x64.deb' 'LabDesk-Teacher-*-linux-amd64.deb'
           pick LabDesk-Student-Linux-x64.AppImage 'LabDesk-Student-*-linux-x64.AppImage' 'LabDesk-Student-*-linux-x86_64.AppImage'
