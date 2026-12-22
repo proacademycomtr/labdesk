@@ -34,6 +34,7 @@ Monitor, control, and lock down every PC in a computer lab from one teacher mach
 - [Building & Packaging](#building--packaging)
 - [REST API & CLI](#rest-api--cli)
 - [System Service](#system-service)
+- [Website & Student Setup Links](#website--student-setup-links)
 - [Android Student Client & Store Publishing](#android-student-client--store-publishing)
 - [Troubleshooting](#troubleshooting)
 - [Roadmap](#roadmap)
@@ -73,16 +74,18 @@ institution complete ownership and control of its own setup.
 
 ## Download
 
-Prebuilt Windows installers for the latest release:
+Use the download website: **[proacademycomtr.github.io/labdesk](https://proacademycomtr.github.io/labdesk/)** (Turkish and English).
 
-| Component | Installs on | Download |
+| Component | Installs on | Available for |
 |---|---|---|
-| **Teacher** | The instructor's PC (also runs the built-in server) | [LabDesk-Teacher-Setup-1.0.0.exe](https://github.com/intelligentlab-ai/labdesk/releases/download/v1.0.0/LabDesk-Teacher-Setup-1.0.0.exe) |
-| **Student** | Each student / lab PC | [LabDesk-Student-Setup-1.0.0.exe](https://github.com/intelligentlab-ai/labdesk/releases/download/v1.0.0/LabDesk-Student-Setup-1.0.0.exe) |
+| **Teacher** | The instructor's PC (also runs the built-in server) | Windows x64, macOS (Intel + Apple Silicon), Linux (AppImage / deb x64) |
+| **Student** | Each student / lab PC | Windows x64, macOS (Intel + Apple Silicon), Linux (AppImage / deb x64) |
+| **Student (Android)** | Student phones / tablets | Google Play — coming soon |
+| **Student (iOS)** | Student iPhones / iPads | App Store — coming soon |
 
-All releases and changelogs: **[github.com/intelligentlab-ai/labdesk/releases](https://github.com/intelligentlab-ai/labdesk/releases)**
+Installers are built by the [Build Desktop Releases](.github/workflows/release.yml) workflow and attached to **[GitHub Releases](https://github.com/proacademycomtr/labdesk/releases)**.
 
-> Windows SmartScreen may warn on first launch because the installers are not code-signed. Choose **More info → Run anyway**, or sign the binaries yourself before institutional rollout.
+> The installers are not code-signed yet. On Windows, SmartScreen may warn on first launch: choose **More info → Run anyway**. On macOS, right-click the app and choose **Open** the first time.
 
 ---
 
@@ -367,6 +370,29 @@ Platform details:
 - **Windows**: scheduled task `LabDeskServer` that runs the server as `SYSTEM` at boot. Run the install from an Administrator terminal. Logs go to `logs\server.log` in the data folder.
 
 If the service is already using port `3001`, the Teacher app skips its own embedded server and uses the running one. The server dependencies must exist in `teacher-app` (`npm install --omit=dev`). If you install the service with a custom `--data-dir` or `--token`, start the Teacher app with the same `LABDESK_TEACHER_TOKEN` so its renderer can authenticate.
+
+---
+
+## Website & Student Setup Links
+
+LabDesk has a static website in [`docs/`](docs/) that GitHub Pages serves at
+**https://proacademycomtr.github.io/labdesk/**. It has a Turkish / English switch and lists
+downloads for the Teacher and Student apps on Windows, macOS and Linux, Google Play, and the
+App Store ("coming soon").
+
+The **Create a Student Page** section removes manual IP entry for students:
+
+1. The teacher types their PC's IP address (for example `192.168.1.20`; port 3001 is added when missing).
+2. The page creates a shareable student page URL (`student.html?server=http://192.168.1.20:3001`), a direct `labdesk://setup?server=...` link, and a QR code.
+3. The student installs LabDesk Student once, opens the student page, and clicks **Open App and Connect**.
+4. The `labdesk` protocol opens the app, saves the server address, and auto-connects. The address stays saved for later launches.
+
+The installer does not contain a per-teacher IP address; the IP is delivered by the setup link.
+The site is fully static, so no server is needed besides GitHub Pages.
+
+- **Release builds:** push a `v*` tag or run the **Build Desktop Releases** workflow manually. It builds the apps on Windows, macOS and Linux and publishes fixed-name assets such as `LabDesk-Student-Windows-x64.exe` and `LabDesk-Teacher-Linux-x64.AppImage` to the latest GitHub Release.
+- **Store links:** set `PLAY_STORE_URL` and `APP_STORE_URL` at the top of [`docs/app.js`](docs/app.js) when the listings go live.
+- **Pages setup:** enable GitHub Pages for the `main` branch, `/docs` folder.
 
 ---
 

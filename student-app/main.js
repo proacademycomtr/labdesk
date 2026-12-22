@@ -6,6 +6,7 @@ const path = require('path');
 const http = require('http');
 const https = require('https');
 const url = require('url');
+const { normalizeServerUrl, parseSetupProtocolUrl } = require('./setup-link');
 
 // Keep the student client fully alive while minimized / hidden in the tray. Chromium
 // otherwise lowers a background/occluded/minimized window's priority and throttles it,
@@ -20,6 +21,7 @@ app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
 app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 
 let mainWindow;
+let pendingSetupServerUrl = null;
 let powerSaveBlockerId = null;
 let freezeWindows = [];
 let freezeEnforceInterval = null;
@@ -342,6 +344,72 @@ function resolveLaunchInBackground() {
     return Boolean(studentPrefs.startAtLogin && studentPrefs.startInBackground);
 }
 
+const LABDESK_PROTOCOL = 'labdesk';
+
+function getPendingSetupFilePath() {
+    return path.join(app.getPath('userData'), 'pending-setup.json');
+}
+
+function clearPendingSetupFile() {
+    try { fs.rmSync(getPendingSetupFilePath(), { force: true }); } catch (_) { /* ignore */ }
+}
+
+function deliverSetupServerUrl(serverUrl) {
+    if (!serverUrl) {
+        return;
+    }
+    pendingSetupServerUrl = serverUrl;
+    const winReady = mainWindow && !mainWindow.isDestroyed() && !mainWindow.webContents.isLoading();
+    if (winReady) {
+        mainWindow.webContents.send('setup-server-url', serverUrl);
+        pendingSetupServerUrl = null;
+        clearPendingSetupFile();
+    } else {
+        try {
+            fs.mkdirSync(path.dirname(getPendingSetupFilePath()), { recursive: true });
+            fs.writeFileSync(getPendingSetupFilePath(), JSON.stringify({ serverUrl }), 'utf8');
+        } catch (error) {
+            console.warn('[PROTOCOL] Could not persist setup link:', error.message);
+        }
+    }
+    if (app.isReady()) {
+        try { showMainWindow(); } catch (_) { /* ignore */ }
+    }
+}
+
+function handleSetupProtocolUrl(rawUrl) {
+    const serverUrl = parseSetupProtocolUrl(rawUrl);
+    if (!serverUrl) {
+        return false;
+    }
+    deliverSetupServerUrl(serverUrl);
+    return true;
+}
+
+function registerLabDeskProtocol() {
+    try {
+        if (process.defaultApp && process.argv.length >= 2) {
+            app.setAsDefaultProtocolClient(LABDESK_PROTOCOL, process.execPath, [path.resolve(process.argv[1])]);
+        } else {
+            app.setAsDefaultProtocolClient(LABDESK_PROTOCOL);
+        }
+    } catch (error) {
+        console.warn('[PROTOCOL] Registration failed:', error.message);
+    }
+}
+
+// macOS delivers protocol links through 'open-url' (also before the app is ready).
+app.on('open-url', (event, rawUrl) => {
+    event.preventDefault();
+    handleSetupProtocolUrl(rawUrl);
+});
+
+// Windows / Linux deliver the link as a command-line argument on first launch.
+const initialSetupArg = process.argv.find((arg) => /^labdesk:\/\//i.test(String(arg || '')));
+if (initialSetupArg) {
+    handleSetupProtocolUrl(initialSetupArg);
+}
+
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
 if (!gotSingleInstanceLock) {
     app.quit();
@@ -528,6 +596,20 @@ ipcMain.on('quit-password-cancel', () => {
 // pre-fill the current value.
 ipcMain.on('report-server-url', (_event, url) => {
     if (url) currentServerUrl = String(url);
+});
+
+// Setup link: the renderer reads a pending labdesk://setup?server=... address on load.
+ipcMain.handle('consume-setup-server-url', () => {
+    let serverUrl = pendingSetupServerUrl;
+    pendingSetupServerUrl = null;
+    if (!serverUrl) {
+        try {
+            const parsed = JSON.parse(fs.readFileSync(getPendingSetupFilePath(), 'utf8'));
+            serverUrl = normalizeServerUrl(parsed && parsed.serverUrl);
+        } catch (_) { /* no pending link */ }
+    }
+    clearPendingSetupFile();
+    return serverUrl || null;
 });
 
 // Emergency: change the teacher/server IP from the tray, gated by the admin
@@ -740,7 +822,11 @@ function stopWatchdog() {
     writeWatchdogHeartbeat(true);
 }
 
-app.on('second-instance', () => {
+app.on('second-instance', (_event, commandLine) => {
+    const setupArg = (commandLine || []).find((arg) => /^labdesk:\/\//i.test(String(arg || '')));
+    if (setupArg) {
+        handleSetupProtocolUrl(setupArg);
+    }
     showMainWindow();
 });
 
@@ -2031,6 +2117,8 @@ function ensureMacScreenPermission() {
 }
 
 app.on('ready', () => {
+    registerLabDeskProtocol();
+
     // Installer hook: the NSIS installer runs `LabDeskStudent.exe --setup-autostart`
     // (already elevated during install) so the elevated auto-start Scheduled Task is
     // created at install time — no per-PC manual "run as administrator" step needed.
