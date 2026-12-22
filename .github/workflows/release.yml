@@ -48,7 +48,12 @@ jobs:
 
       - name: Install student dependencies
         working-directory: student-app
-        run: npm ci --omit=optional --no-audit --no-fund
+        run: npm ci --omit=optional --ignore-scripts --no-audit --no-fund
+
+      - name: Install active-win prebuilt on Windows
+        if: matrix.platform == 'win'
+        working-directory: student-app
+        run: npm rebuild active-win
 
       - name: Build teacher installers
         working-directory: teacher-app

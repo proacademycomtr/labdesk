@@ -39,6 +39,7 @@
     },
     "build": {
         "appId": "com.labdesk.student",
+        "npmRebuild": false,
     "protocols": [
       {
         "name": "LabDesk Setup",
