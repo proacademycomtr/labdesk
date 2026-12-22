@@ -34,6 +34,7 @@ Monitor, control, and lock down every PC in a computer lab from one teacher mach
 - [Building & Packaging](#building--packaging)
 - [REST API & CLI](#rest-api--cli)
 - [System Service](#system-service)
+- [Android Student Client & Store Publishing](#android-student-client--store-publishing)
 - [Troubleshooting](#troubleshooting)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
@@ -366,6 +367,40 @@ Platform details:
 - **Windows**: scheduled task `LabDeskServer` that runs the server as `SYSTEM` at boot. Run the install from an Administrator terminal. Logs go to `logs\server.log` in the data folder.
 
 If the service is already using port `3001`, the Teacher app skips its own embedded server and uses the running one. The server dependencies must exist in `teacher-app` (`npm install --omit=dev`). If you install the service with a custom `--data-dir` or `--token`, start the Teacher app with the same `LABDESK_TEACHER_TOKEN` so its renderer can authenticate.
+
+---
+
+## Android Student Client & Store Publishing
+
+An Android student client lives in `android/`. It uses the same Socket.IO events and REST endpoints as the desktop student app, so it joins a class as a normal student device (`platform: android`).
+
+Features:
+
+- Server address, student name and device name login (saved locally).
+- Teacher announcements as pop-ups with read receipts.
+- Class chat with the teacher.
+- Shared folder: list, download, open and upload files.
+- Assignments: view deadlines, allowed types and attempts, and submit files.
+- Opt-in screen sharing (MediaProjection, JPEG frames to `screen-frame`) and teacher screen view.
+- Freeze / input-lock overlay, exam banner and timer, and a power-action notice.
+
+Android limits: app blocking, USB locks, system-wide input lock and power actions need device-owner mode. The app shows a notice for these requests and acknowledges power actions as unsupported.
+
+Build (JDK 17+ and Android SDK 36):
+
+```bash
+cd android
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"  # macOS example
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+./gradlew assembleDebug bundleRelease
+```
+
+- Debug APK: `android/app/build/outputs/apk/debug/app-debug.apk`
+- Release AAB: `android/app/build/outputs/bundle/release/app-release.aab`
+
+Signing values are read from `android/keystore.properties` (ignored) or the environment variables `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. The GitHub Actions workflow `.github/workflows/android.yml` builds the debug APK and the release AAB on changes under `android/`.
+
+Store files: Play listing texts and graphics are in `android/fastlane/metadata/android/` (en-US, tr-TR). The privacy policy is in `android/PRIVACY.md`. Signing, Play Console, data safety and release steps are in `android/STORE_PUBLISHING.md`.
 
 ---
 

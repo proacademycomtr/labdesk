@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LabDesk Öğrenci</string>
+
+    <string name="login_title">Sınıfına bağlan</string>
+    <string name="login_subtitle">Laboratuvar ağındaki öğretmen bilgisayarının adresini yaz.</string>
+    <string name="label_server">Sunucu adresi</string>
+    <string name="hint_server">http://192.168.10.10:3001</string>
+    <string name="label_student_name">Öğrenci adı</string>
+    <string name="label_pc_name">Cihaz adı (PC adı)</string>
+    <string name="btn_connect">Bağlan</string>
+    <string name="btn_connecting">Bağlanıyor…</string>
+    <string name="status_disconnected">Bağlı değil</string>
+    <string name="status_connecting">Bağlanıyor…</string>
+    <string name="error_server_required">Sunucu adresini yaz.</string>
+    <string name="error_name_required">Öğrenci adını yaz.</string>
+    <string name="error_pc_required">Cihaz adını yaz.</string>
+    <string name="error_connection">Bağlanamadı. Sunucu adresini ve ağı kontrol et.</string>
+    <string name="login_note">Uygulama yalnızca girdiğin sunucuya, yerel ağ üzerinden bağlanır.</string>
+
+    <string name="tab_chat">Sohbet</string>
+    <string name="tab_shared">Ortak</string>
+    <string name="tab_assignments">Ödevler</string>
+    <string name="tab_device">Cihaz</string>
+
+    <string name="chat_hint">Mesaj…</string>
+    <string name="btn_send">Gönder</string>
+    <string name="chat_empty">Henüz mesaj yok.</string>
+    <string name="chat_you">Sen</string>
+
+    <string name="shared_empty">Ortak dosya yok.</string>
+    <string name="btn_download">İndir</string>
+    <string name="btn_upload">Dosya paylaş</string>
+    <string name="btn_refresh">Yenile</string>
+    <string name="shared_uploading">Yükleniyor…</string>
+    <string name="shared_uploaded">Dosya paylaşıldı.</string>
+    <string name="download_done">Kaydedildi: %1$s</string>
+    <string name="download_failed">İndirme başarısız.</string>
+    <string name="file_open">Aç</string>
+
+    <string name="assignments_empty">Ödev yok.</string>
+    <string name="assignment_due">Son tarih: %1$s</string>
+    <string name="assignment_no_due">Son tarih yok</string>
+    <string name="assignment_allowed">İzin verilen türler: %1$s</string>
+    <string name="assignment_left">Kalan deneme: %1$s</string>
+    <string name="assignment_unlimited">Sınırsız deneme</string>
+    <string name="assignment_submitted">Gönderildi: %1$s</string>
+    <string name="assignment_not_submitted">Gönderilmedi</string>
+    <string name="assignment_late">Geç</string>
+    <string name="btn_submit">Dosya gönder</string>
+    <string name="submit_sent">Ödev gönderildi.</string>
+    <string name="submit_failed">Gönderilemedi: %1$s</string>
+    <string name="assignments_load_failed">Ödevler yüklenemedi: %1$s</string>
+
+    <string name="device_screen_title">Ekran paylaşımı</string>
+    <string name="device_screen_desc">Öğretmen bu cihazın ekranını görsün. Android, paylaşımı her başlattığında izin ister.</string>
+    <string name="btn_start_share">Ekran paylaşımını başlat</string>
+    <string name="btn_stop_share">Ekran paylaşımını durdur</string>
+    <string name="screen_share_active">Ekran paylaşımı açık.</string>
+    <string name="screen_share_inactive">Ekran paylaşımı kapalı.</string>
+    <string name="screen_share_denied">Ekran yakalama izni verilmedi.</string>
+    <string name="device_info_title">Bağlantı</string>
+    <string name="device_server">Sunucu: %1$s</string>
+    <string name="device_account">Öğrenci: %1$s (%2$s)</string>
+    <string name="device_note_title">Android sınırları</string>
+    <string name="device_note">Ekran paylaşımı senin iznini ister. Uygulama engelleme, USB kilidi, giriş kilidi ve güç işlemleri gibi işletim sistemi kısıtları cihaz sahibi modu ister. Bu istemci bunları uygulamak yerine bilgi gösterir.</string>
+    <string name="btn_disconnect">Bağlantıyı kes</string>
+
+    <string name="announce_ok">Tamam</string>
+    <string name="announce_title_default">Duyuru</string>
+    <string name="freeze_title">Ekran donduruldu</string>
+    <string name="freeze_message">Öğretmen bu ekranı dondurdu.</string>
+    <string name="input_lock_message">Öğretmen girişi kilitledi.</string>
+    <string name="exam_banner">Sınav modu açık</string>
+    <string name="exam_timer_banner">Sınav modu açık — kalan süre: %1$s</string>
+    <string name="power_title">Güç işlemi</string>
+    <string name="power_message">Öğretmen şunu istedi: %1$s. Android uygulamaları bu işlemi cihaz sahibi modu olmadan yapamaz.</string>
+    <string name="power_ack_error">Güç işlemleri Android\'de desteklenmiyor</string>
+    <string name="teacher_share_title">Öğretmen ekranı</string>
+    <string name="teacher_share_waiting">Öğretmen ekranı bekleniyor…</string>
+    <string name="conn_lost">Bağlantı koptu. Yeniden bağlanıyor…</string>
+    <string name="conn_connected">Bağlı</string>
+    <string name="picker_share_title">Paylaşılacak dosyayı seç</string>
+    <string name="picker_submit_title">Gönderilecek dosyayı seç</string>
+    <string name="upload_failed">Yükleme başarısız: %1$s</string>
+    <string name="server_choice_title">Ortak dosya</string>
+
+    <string name="notification_channel_name">LabDesk bağlantısı</string>
+    <string name="notification_channel_capture">Ekran paylaşımı</string>
+    <string name="notification_title">LabDesk bağlı</string>
+    <string name="notification_text">%1$s sunucusuna bağlı</string>
+    <string name="notification_capture_title">Ekran paylaşımı açık</string>
+    <string name="notification_capture_text">Ekranın öğretmen tarafından görülebilir.</string>
+    <string name="action_stop">Durdur</string>
+
+    <string name="unsupported_feature">Bu özellik Android\'de kullanılamaz.</string>
+    <string name="screen_request_sent">Ekran karesi gönderildi.</string>
+    <string name="emulator_note">Öğrenci cihazı</string>
+</resources>

@@ -1,0 +1,1 @@
+LabDesk Öğrenci Android ilk sürüm: duyurular, sohbet, ortak dosyalar, ödevler, öğretmen ekranı ve izinli ekran paylaşımı.
