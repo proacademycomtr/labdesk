@@ -15,9 +15,8 @@
     'student-linux-deb': 'ProDesk-Student-Linux-x64.deb'
   };
 
-  // Set these URLs after the store listings go live. Leave empty to show "Coming soon".
+  // Set this URL after the Google Play listing goes live. Leave empty to show "Coming soon".
   var PLAY_STORE_URL = '';
-  var APP_STORE_URL = '';
 
   var I18N = {
     tr: {
@@ -45,14 +44,12 @@
       os_macos_note: 'DMG dosyası',
       os_linux_note: 'AppImage ve .deb (x64)',
       os_android_note: 'Android öğrenci uygulaması',
-      os_ios_note: 'iPhone ve iPad',
       btn_download: 'İndir',
       store_play_cta: 'Google Play\'den al',
-      store_appstore_cta: 'App Store\'dan al',
       coming_soon: 'Yakında',
       download_note_signing: 'Kurulum dosyaları henüz imzasız. Windows\'ta SmartScreen "Daha fazla bilgi → Yine de çalıştır" diyebilir. macOS\'ta ilk açılışta uygulamaya sağ tıklayıp "Aç" seçin.',
       download_note_limits: 'Windows\'ta tüm özellikler çalışır. macOS ve Linux\'ta temel özellikler çalışır; sınav internet kilidi, cihaz kilitleri, tarayıcı engelleme ve uzaktan kontrol yalnızca Windows\'tadır.',
-      download_note_play: 'Google Play ve App Store sürümleri henüz yayınlanmadı; yayınlanınca bu sayfadaki düğmeler etkinleşecek.',
+      download_note_play: 'Google Play yalnızca Android öğrenci uygulaması içindir ve henüz yayınlanmadı; yayınlanınca bu sayfadaki düğme etkinleşecek. iOS için henüz uygulama yok.',
       generator_title: 'Öğrenci Sayfası Oluştur',
       generator_lead: 'Öğretmen bilgisayarınızın IP adresini girin. Öğrencilerinize özel bir sayfa ve bağlantı hazırlayalım. Öğrenci programı kurduktan sonra bu bağlantıya bir kez tıklar; IP adresi otomatik kaydedilir.',
       generator_label: 'Öğretmen bilgisayarının IP adresi',
@@ -141,14 +138,12 @@
       os_macos_note: 'DMG file',
       os_linux_note: 'AppImage and .deb (x64)',
       os_android_note: 'Android student app',
-      os_ios_note: 'iPhone and iPad',
       btn_download: 'Download',
       store_play_cta: 'Get it on Google Play',
-      store_appstore_cta: 'Download on the App Store',
       coming_soon: 'Coming soon',
       download_note_signing: 'The installers are not code-signed yet. On Windows, SmartScreen may say "More info → Run anyway". On macOS, right-click the app and choose "Open" the first time.',
       download_note_limits: 'All features work on Windows. macOS and Linux support the core features; exam internet lock, device locks, browser blocking, and remote control are Windows only.',
-      download_note_play: 'The Google Play and App Store versions are not published yet. These buttons will work when they go live.',
+      download_note_play: 'Google Play is only for the Android student app and is not published yet; this button will work when it goes live. There is no iOS app yet.',
       generator_title: 'Create a Student Page',
       generator_lead: 'Enter the IP address of the teacher PC. We will make a page and link for your students. After installing the app, the student clicks the link once; the IP address is saved automatically.',
       generator_label: 'IP address of the teacher PC',
@@ -272,17 +267,15 @@
   }
 
   function applyStores() {
-    var stores = { play: PLAY_STORE_URL, appstore: APP_STORE_URL };
     document.querySelectorAll('[data-store]').forEach(function (el) {
-      var key = el.getAttribute('data-store');
-      var url = stores[key] || '';
+      var url = el.getAttribute('data-store') === 'play' ? PLAY_STORE_URL : '';
       if (url) {
         el.setAttribute('href', url);
         el.setAttribute('target', '_blank');
         el.setAttribute('rel', 'noopener');
         el.classList.remove('disabled');
         el.removeAttribute('aria-disabled');
-        el.textContent = t(key === 'play' ? 'store_play_cta' : 'store_appstore_cta');
+        el.textContent = t('store_play_cta');
       } else {
         el.removeAttribute('href');
         el.classList.add('disabled');
