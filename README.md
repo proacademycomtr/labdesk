@@ -84,7 +84,7 @@ Use the download website: **[proacademycomtr.github.io/prodesk](https://proacade
 
 Installers are built by the [Build Desktop Releases](.github/workflows/release.yml) workflow and attached to **[GitHub Releases](https://github.com/proacademycomtr/prodesk/releases)**.
 
-> The installers are not code-signed yet. On Windows, SmartScreen may warn on first launch: choose **More info → Run anyway**. On macOS, right-click the app and choose **Open** the first time.
+> The installers are not code-signed yet. On Windows, SmartScreen may warn on first launch: choose **More info → Run anyway**. On macOS 15 and later, the first launch shows an "Apple could not verify" warning: go to **System Settings → Privacy & Security** and click **Open Anyway**.
 
 ---
 
@@ -288,7 +288,7 @@ Artifacts are written to each app's `dist/` directory.
 Platform notes:
 
 - **Windows** has the full feature set (PowerPoint/Word/Excel COM conversion, PowerShell helpers, input locking, elevated auto-start).
-- **macOS** needs **Screen Recording** permission (System Settings > Privacy & Security > Screen Recording). The app asks for it at first start. Office preview and PowerPoint slide conversion use LibreOffice (`soffice`) when Microsoft Office is not available. Unsigned builds may need right-click > Open on first launch.
+- **macOS** needs **Screen Recording** permission (System Settings > Privacy & Security > Screen Recording). The app asks for it at first start. Office preview and PowerPoint slide conversion use LibreOffice (`soffice`) when Microsoft Office is not available. On macOS 15 and later, unsigned builds need System Settings > Privacy & Security > Open Anyway on first launch.
 - **Linux** uses LibreOffice (`soffice`) for Office preview/slide conversion and needs the `zip` package for ZIP exports. Screen capture and remote control need an X11 session; on Wayland they are limited. Auto-start writes `~/.config/autostart/prodesk-student.desktop`.
 - Build each target on its own OS. Cross-compiling from Windows to macOS or Linux is not supported.
 
