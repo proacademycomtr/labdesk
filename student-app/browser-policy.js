@@ -1,5 +1,5 @@
 // ============================================================================
-// LabDesk Student — BROWSER POLICY ALLOWLIST  ("Allow Only Listed Sites")
+// ProDesk Student — BROWSER POLICY ALLOWLIST  ("Allow Only Listed Sites")
 // ============================================================================
 //
 // Enforces the exam allow-list at the BROWSER level using enterprise policy,
@@ -52,7 +52,7 @@ const CHROMIUM_POLICY_ROOTS = [
 
 // Written next to a policies.json WE created, so a clear only ever deletes our
 // own file and never an IT-managed one that happened to be there first.
-const FIREFOX_MARKER_NAME = '.labdesk-policy';
+const FIREFOX_MARKER_NAME = '.prodesk-policy';
 
 // ⚠️ Browsers read enterprise policy ONCE, AT LAUNCH. Measured on Windows 11 + Chrome:
 // a browser that was already running did NOT pick up a newly-written URLBlocklist within
@@ -61,7 +61,7 @@ const FIREFOX_MARKER_NAME = '.labdesk-policy';
 // So a policy change is only truly in effect once these processes are restarted. This is
 // also required for exam integrity: a tab loaded BEFORE the exam would otherwise stay
 // usable and bypass the allow-list completely.
-// LabDeskStudent.exe is deliberately absent — we must never kill ourselves.
+// ProDeskStudent.exe is deliberately absent — we must never kill ourselves.
 const BROWSER_EXE_NAMES = [
     'chrome.exe', 'msedge.exe', 'brave.exe', 'vivaldi.exe',
     'opera.exe', 'opera_gx.exe', 'firefox.exe'
@@ -197,12 +197,12 @@ function writeFirefoxPolicy(policyObject) {
         const markerPath = path.join(distDir, FIREFOX_MARKER_NAME);
         try {
             if (fs.existsSync(policyPath) && !fs.existsSync(markerPath)) {
-                results.push({ dir, skipped: 'pre-existing policies.json not created by LabDesk' });
+                results.push({ dir, skipped: 'pre-existing policies.json not created by ProDesk' });
                 return;
             }
             fs.mkdirSync(distDir, { recursive: true });
             fs.writeFileSync(policyPath, JSON.stringify(policyObject, null, 2), 'utf8');
-            fs.writeFileSync(markerPath, 'LabDesk exam policy. Safe to delete.\r\n', 'utf8');
+            fs.writeFileSync(markerPath, 'ProDesk exam policy. Safe to delete.\r\n', 'utf8');
             results.push({ dir, applied: true });
         } catch (error) {
             results.push({ dir, error: error.message });
@@ -260,7 +260,7 @@ function buildBrowserAllowlistApplyScript(rawDomains) {
 
     const lines = [
         "$ErrorActionPreference = 'Continue'",
-        '# LabDesk exam allow-list -- browser policy only. Touches NO proxy and NO firewall.',
+        '# ProDesk exam allow-list -- browser policy only. Touches NO proxy and NO firewall.',
         `$roots = @(${CHROMIUM_POLICY_ROOTS.map(r => `'${psQuote(r.replace(/^HKLM\\/, 'HKLM:\\'))}'`).join(',')})`,
         `$allowed = @(${domains.map(d => `'${psQuote(d)}'`).join(',')})`,
         'foreach ($root in $roots) {',
@@ -297,7 +297,7 @@ function buildBrowserBlocklistApplyScript(rawDomains) {
 
     const lines = [
         "$ErrorActionPreference = 'Continue'",
-        '# LabDesk exam block-list -- browser policy only. Touches NO proxy and NO firewall.',
+        '# ProDesk exam block-list -- browser policy only. Touches NO proxy and NO firewall.',
         `$roots = @(${CHROMIUM_POLICY_ROOTS.map(r => `'${psQuote(r.replace(/^HKLM\\/, 'HKLM:\\'))}'`).join(',')})`,
         `$blocked = @(${domains.map(d => `'${psQuote(d)}'`).join(',')})`,
         'foreach ($root in $roots) {',
@@ -321,7 +321,7 @@ function buildBrowserBlocklistApplyScript(rawDomains) {
 function buildBrowserAllowlistClearScript() {
     return [
         "$ErrorActionPreference = 'Continue'",
-        '# Idempotent: removes ONLY the two policy subkeys LabDesk creates.',
+        '# Idempotent: removes ONLY the two policy subkeys ProDesk creates.',
         `$roots = @(${CHROMIUM_POLICY_ROOTS.map(r => `'${psQuote(r.replace(/^HKLM\\/, 'HKLM:\\'))}'`).join(',')})`,
         'foreach ($root in $roots) {',
         "    foreach ($name in @('URLBlocklist','URLAllowlist')) {",

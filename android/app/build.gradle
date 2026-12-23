@@ -17,11 +17,11 @@ def envOrProp = { String envName, String propName ->
 }
 
 android {
-    namespace 'com.labdesk.student'
+    namespace 'com.prodesk.student'
     compileSdk 36
 
     defaultConfig {
-        applicationId "com.labdesk.student"
+        applicationId "com.prodesk.student"
         minSdk 24
         targetSdk 36
         versionCode 1

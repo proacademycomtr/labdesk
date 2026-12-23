@@ -1,5 +1,5 @@
 /*
- * LabDesk runtime localization layer.
+ * ProDesk runtime localization layer.
  *
  * The apps are written in English. This file adds a Turkish locale:
  *   - `locales/tr.js` holds the dictionary (plain strings + innerHTML sentences).
@@ -7,7 +7,7 @@
  *   - When `tr` is active, text nodes, a few attributes (placeholder/title/aria-label)
  *     and mixed inline sentences are translated on load, and new DOM content added by
  *     renderer.js is translated automatically through a MutationObserver.
- *   - `window.LABDESK_t(text)` translates a single string (for code that builds text).
+ *   - `window.PRODESK_t(text)` translates a single string (for code that builds text).
  *
  * Switching language reloads the window, so every view starts clean in the new locale.
  */
@@ -20,9 +20,9 @@
         lang = localStorage.getItem(STORAGE_KEY) === 'tr' ? 'tr' : 'en';
     } catch (e) { /* localStorage can be unavailable in sandboxed frames */ }
 
-    window.LABDESK_LANG = lang;
+    window.PRODESK_LANG = lang;
 
-    var dict = (window.LABDESK_TR && typeof window.LABDESK_TR === 'object') ? window.LABDESK_TR : {};
+    var dict = (window.PRODESK_TR && typeof window.PRODESK_TR === 'object') ? window.PRODESK_TR : {};
     var STR = dict.str || {};
     var HTML = dict.html || {};
     var has = Object.prototype.hasOwnProperty;
@@ -48,7 +48,7 @@
     }
 
     // Translate one string (for JS code that builds UI text). Falls back to the input.
-    window.LABDESK_t = function (text) {
+    window.PRODESK_t = function (text) {
         if (lang !== 'tr') return text;
         var tr = lookup(text);
         return tr === null ? text : tr;

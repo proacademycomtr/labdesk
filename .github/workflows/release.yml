@@ -139,23 +139,23 @@ jobs:
             cp "${file}" "release/${label}"
           }
 
-          pick LabDesk-Teacher-Windows-x64.exe 'LabDesk-Teacher-Setup-*.exe'
-          pick LabDesk-Student-Windows-x64.exe 'LabDesk-Student-Setup-*.exe'
-          pick_optional LabDesk-Teacher-macOS-arm64.dmg 'LabDesk-Teacher-*-mac-arm64.dmg'
-          pick_optional LabDesk-Teacher-macOS-x64.dmg 'LabDesk-Teacher-*-mac-x64.dmg'
-          pick_optional LabDesk-Student-macOS-arm64.dmg 'LabDesk-Student-*-mac-arm64.dmg'
-          pick_optional LabDesk-Student-macOS-x64.dmg 'LabDesk-Student-*-mac-x64.dmg'
-          pick LabDesk-Teacher-Linux-x64.AppImage 'LabDesk-Teacher-*-linux-x64.AppImage' 'LabDesk-Teacher-*-linux-x86_64.AppImage'
-          pick LabDesk-Teacher-Linux-x64.deb 'LabDesk-Teacher-*-linux-x64.deb' 'LabDesk-Teacher-*-linux-amd64.deb'
-          pick LabDesk-Student-Linux-x64.AppImage 'LabDesk-Student-*-linux-x64.AppImage' 'LabDesk-Student-*-linux-x86_64.AppImage'
-          pick LabDesk-Student-Linux-x64.deb 'LabDesk-Student-*-linux-x64.deb' 'LabDesk-Student-*-linux-amd64.deb'
+          pick ProDesk-Teacher-Windows-x64.exe 'ProDesk-Teacher-Setup-*.exe'
+          pick ProDesk-Student-Windows-x64.exe 'ProDesk-Student-Setup-*.exe'
+          pick_optional ProDesk-Teacher-macOS-arm64.dmg 'ProDesk-Teacher-*-mac-arm64.dmg'
+          pick_optional ProDesk-Teacher-macOS-x64.dmg 'ProDesk-Teacher-*-mac-x64.dmg'
+          pick_optional ProDesk-Student-macOS-arm64.dmg 'ProDesk-Student-*-mac-arm64.dmg'
+          pick_optional ProDesk-Student-macOS-x64.dmg 'ProDesk-Student-*-mac-x64.dmg'
+          pick ProDesk-Teacher-Linux-x64.AppImage 'ProDesk-Teacher-*-linux-x64.AppImage' 'ProDesk-Teacher-*-linux-x86_64.AppImage'
+          pick ProDesk-Teacher-Linux-x64.deb 'ProDesk-Teacher-*-linux-x64.deb' 'ProDesk-Teacher-*-linux-amd64.deb'
+          pick ProDesk-Student-Linux-x64.AppImage 'ProDesk-Student-*-linux-x64.AppImage' 'ProDesk-Student-*-linux-x86_64.AppImage'
+          pick ProDesk-Student-Linux-x64.deb 'ProDesk-Student-*-linux-x64.deb' 'ProDesk-Student-*-linux-amd64.deb'
           ls -lh release
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.collect.outputs.tag }}
-          name: LabDesk ${{ steps.collect.outputs.tag }}
+          name: ProDesk ${{ steps.collect.outputs.tag }}
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: release/*

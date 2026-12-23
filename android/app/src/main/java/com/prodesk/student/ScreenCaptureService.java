@@ -1,4 +1,4 @@
-package com.labdesk.student;
+package com.prodesk.student;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -38,12 +38,12 @@ import java.util.Locale;
 
 /** Captures the device screen with MediaProjection and streams JPEG frames to the teacher. */
 public class ScreenCaptureService extends Service implements StudentConnection.Listener {
-    private static final String TAG = "LabDeskCapture";
-    public static final String ACTION_START = "com.labdesk.student.action.START_CAPTURE";
-    public static final String ACTION_STOP = "com.labdesk.student.action.STOP_CAPTURE";
+    private static final String TAG = "ProDeskCapture";
+    public static final String ACTION_START = "com.prodesk.student.action.START_CAPTURE";
+    public static final String ACTION_STOP = "com.prodesk.student.action.STOP_CAPTURE";
     public static final String EXTRA_RESULT_CODE = "resultCode";
     public static final String EXTRA_RESULT_DATA = "data";
-    private static final String CHANNEL_ID = "labdesk_capture";
+    private static final String CHANNEL_ID = "prodesk_capture";
     private static final int NOTIFICATION_ID = 1002;
 
     private static volatile boolean running = false;
@@ -167,7 +167,7 @@ public class ScreenCaptureService extends Service implements StudentConnection.L
         captureHeight = Math.max(1, metrics.heightPixels);
         captureDensity = Math.max(1, metrics.densityDpi);
 
-        captureThread = new HandlerThread("LabDeskScreenCapture");
+        captureThread = new HandlerThread("ProDeskScreenCapture");
         captureThread.start();
         captureHandler = new Handler(captureThread.getLooper());
 
@@ -179,7 +179,7 @@ public class ScreenCaptureService extends Service implements StudentConnection.L
 
         imageReader = ImageReader.newInstance(captureWidth, captureHeight, PixelFormat.RGBA_8888, 2);
         virtualDisplay = mediaProjection.createVirtualDisplay(
-                "LabDeskScreen",
+                "ProDeskScreen",
                 captureWidth,
                 captureHeight,
                 captureDensity,

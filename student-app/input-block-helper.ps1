@@ -1,4 +1,4 @@
-# LabDesk — Local input blocker.
+# ProDesk — Local input blocker.
 #
 # While the teacher is remotely controlling this PC we must stop the STUDENT's
 # own physical mouse/keyboard from interfering, WITHOUT blocking the teacher's

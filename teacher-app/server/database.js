@@ -10,7 +10,7 @@ const BetterSqlite3 = require('better-sqlite3');
 class Database {
     constructor(options = {}) {
         const dataDir = options.dataDir
-            || process.env.LABDESK_DATA_DIR
+            || process.env.PRODESK_DATA_DIR
             || __dirname;
 
         try {

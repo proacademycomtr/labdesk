@@ -6,7 +6,7 @@ const os = require('os');
 const crypto = require('crypto');
 const url = require('url');
 
-// Load .env (kept out of git) — lets you set a fixed secret LABDESK_TEACHER_TOKEN
+// Load .env (kept out of git) — lets you set a fixed secret PRODESK_TEACHER_TOKEN
 // instead of the auto-generated per-PC one. Checked next to this file (dev source /
 // bundled asar) AND next to the installed .exe (so an admin can drop a .env beside a
 // packaged install without rebuilding).
@@ -34,7 +34,7 @@ ipcMain.on('set-exam-running', (_event, running) => {
     examInProgress = Boolean(running);
 });
 
-// ===== Embedded LabDesk server =====
+// ===== Embedded ProDesk server =====
 // When the teacher app launches we spin up the Node server (Express +
 // Socket.IO + SQLite) inside the main process so the teacher PC can act as
 // the server. Students and the teacher UI all connect to this PC's IP.
@@ -61,7 +61,7 @@ ipcMain.handle('get-teacher-token', () => teacherToken);
 
 function getEmbeddedServerEntry() {
     // Server lives inside the teacher app at `teacher-app/server/index.js`
-    // (single source of truth for the LabDesk server). Resolve it relative to
+    // (single source of truth for the ProDesk server). Resolve it relative to
     // the teacher app's source directory in both dev and packaged builds.
     const candidate = path.join(__dirname, 'server', 'index.js');
     if (fs.existsSync(candidate)) {
@@ -72,9 +72,9 @@ function getEmbeddedServerEntry() {
 
 function getEmbeddedServerDataDir() {
     try {
-        return path.join(app.getPath('userData'), 'labdesk-server-data');
+        return path.join(app.getPath('userData'), 'prodesk-server-data');
     } catch (_e) {
-        return path.join(os.tmpdir(), 'labdesk-server-data');
+        return path.join(os.tmpdir(), 'prodesk-server-data');
     }
 }
 
@@ -93,14 +93,14 @@ function startEmbeddedServer() {
         fs.mkdirSync(dataDir, { recursive: true });
     } catch (_e) { /* ignore */ }
 
-    process.env.LABDESK_DATA_DIR = dataDir;
+    process.env.PRODESK_DATA_DIR = dataDir;
     process.env.PORT = process.env.PORT || '3001';
 
     // Shared teacher token: only this Teacher app (and whoever it shares the token
     // with) can register as a teacher and control students. Prefer a value from .env
-    // (LABDESK_TEACHER_TOKEN); otherwise auto-generate + persist a per-PC one.
-    teacherToken = String(process.env.LABDESK_TEACHER_TOKEN || '').trim() || loadOrCreateTeacherToken(dataDir);
-    process.env.LABDESK_TEACHER_TOKEN = teacherToken;
+    // (PRODESK_TEACHER_TOKEN); otherwise auto-generate + persist a per-PC one.
+    teacherToken = String(process.env.PRODESK_TEACHER_TOKEN || '').trim() || loadOrCreateTeacherToken(dataDir);
+    process.env.PRODESK_TEACHER_TOKEN = teacherToken;
 
     try {
         require(entry);
@@ -110,7 +110,7 @@ function startEmbeddedServer() {
         console.error('[EMBEDDED SERVER] Failed to start:', error);
         try {
             dialog.showErrorBox(
-                'LabDesk server failed to start',
+                'ProDesk server failed to start',
                 `${(error && error.message) || error}\n\n` +
                 'Teacher app will still run, but students will not be able to connect ' +
                 'until the server starts. Check console / firewall and try again.'
@@ -139,7 +139,7 @@ ipcMain.handle('embedded-server-info', () => {
         running: Boolean(embeddedServerStartedAt),
         startedAt: embeddedServerStartedAt,
         port: Number(process.env.PORT) || 3001,
-        dataDir: process.env.LABDESK_DATA_DIR || null,
+        dataDir: process.env.PRODESK_DATA_DIR || null,
         addresses: getLanIPv4Addresses()
     };
 });
@@ -357,7 +357,7 @@ function createWindow() {
             noLink: true,
             title: 'Exam in progress',
             message: 'An exam is still running.',
-            detail: 'If you close LabDesk now, the exam ends and student PCs return to normal. '
+            detail: 'If you close ProDesk now, the exam ends and student PCs return to normal. '
                 + 'Do you want to close anyway, or stay and keep the exam running?'
         });
         if (choice === 1) {
@@ -379,8 +379,8 @@ function ensureMacScreenPermission() {
         dialog.showMessageBox({
             type: 'warning',
             title: 'Screen Recording Permission',
-            message: 'LabDesk needs Screen Recording permission on macOS.',
-            detail: 'Open System Settings > Privacy & Security > Screen Recording and enable LabDesk, then restart the app.',
+            message: 'ProDesk needs Screen Recording permission on macOS.',
+            detail: 'Open System Settings > Privacy & Security > Screen Recording and enable ProDesk, then restart the app.',
             buttons: ['Open System Settings', 'Later'],
             defaultId: 0,
             cancelId: 1
@@ -396,7 +396,7 @@ app.on('ready', () => {
     // Required on Windows so chat toast notifications show the app name
     // (instead of "electron.app.Electron") and appear in the Action Center.
     if (process.platform === 'win32') {
-        app.setAppUserModelId('com.labdesk.teacher');
+        app.setAppUserModelId('com.prodesk.teacher');
     }
     ensureMacScreenPermission();
     startEmbeddedServer();
@@ -610,7 +610,7 @@ ipcMain.handle('course-files-zip', async (_event, payload) => {
     }
 
     const storeDir = getCourseFilesDir();
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'labdesk-course-'));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'prodesk-course-'));
     try {
         const usedNames = new Set();
         let copied = 0;

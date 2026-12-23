@@ -1,6 +1,6 @@
-LabDesk Öğrenci, tablet veya telefonu okulunuzun yerel ağdaki kendi LabDesk sınıf sunucusuna bağlar.
+ProDesk Öğrenci, tablet veya telefonu okulunuzun yerel ağdaki kendi ProDesk sınıf sunucusuna bağlar.
 
-LabDesk Öğrenci ile:
+ProDesk Öğrenci ile:
 - Öğretmen duyurularını açılır pencere olarak görürsün.
 - Öğretmenle sohbet edersin.
 - Ortak sınıf dosyalarını görüp indirir, kendi dosyalarını ortak klasöre yükleyebilirsin.
@@ -8,6 +8,6 @@ LabDesk Öğrenci ile:
 - İzin verdiğinde ekranını öğretmenle paylaşırsın. Android, ekran paylaşımı her başladığında izin ister.
 - Ders sırasında öğretmenin paylaştığı ekranı görürsün.
 
-Uygulama yalnızca girdiğin sunucu adresine bağlanır. LabDesk okulunun yerel ağında çalışır: bulut hesabı, reklam ve analiz yoktur.
+Uygulama yalnızca girdiğin sunucu adresine bağlanır. ProDesk okulunun yerel ağında çalışır: bulut hesabı, reklam ve analiz yoktur.
 
 Uygulama engelleme, USB kilidi ve uzaktan güç işlemleri gibi bazı masaüstü özellikleri Android'de cihaz sahibi modu ister. Uygulama bu istekleri uygulamak yerine bilgi gösterir.

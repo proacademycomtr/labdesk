@@ -24,10 +24,10 @@ module.exports = {
     plugins: [require('daisyui')],
 
     daisyui: {
-        // Custom "labdesk" dark theme tuned to the app's existing palette.
+        // Custom "prodesk" dark theme tuned to the app's existing palette.
         themes: [
             {
-                labdesk: {
+                prodesk: {
                     'primary': '#5b9ef6',
                     'primary-content': '#0a0e1a',
                     'secondary': '#7c6df7',
@@ -52,7 +52,7 @@ module.exports = {
             {
                 // Light counterpart — applied via data-theme when the header
                 // toggle switches to Light, so cards/text flip to a light palette.
-                'labdesk-light': {
+                'prodesk-light': {
                     'primary': '#3b82f6',
                     'primary-content': '#ffffff',
                     'secondary': '#7c6df7',

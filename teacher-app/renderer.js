@@ -56,7 +56,7 @@ function initializeServerUrl() {
         return;
     }
 
-    // The teacher app embeds its own LabDesk server, so the teacher UI itself
+    // The teacher app embeds its own ProDesk server, so the teacher UI itself
     // talks to localhost. Other PCs on the LAN connect to the teacher PC's
     // IP — that part is shown in `renderEmbeddedServerNotice` below.
     const port = 3001;
@@ -65,7 +65,7 @@ function initializeServerUrl() {
     serverAddressInput.value = defaultUrl;
 }
 
-// The teacher app embeds the LabDesk server locally, so its OWN API/report
+// The teacher app embeds the ProDesk server locally, so its OWN API/report
 // requests must hit localhost — never the LAN IP. `serverUrl` can be a LAN IP
 // (shared with the student app via the same localStorage key, and used so other
 // PCs can connect), and the host's own firewall often blocks inbound to that IP
@@ -207,10 +207,10 @@ let keyboardControlEnabled = true;
 
 // Recording State
 const DEFAULT_RECORDING_EXPORT_FPS = 15;
-const SETTINGS_RECORDING_FPS_KEY = 'labdeskRecordingFps';
-const SETTINGS_RECORDING_DIR_KEY = 'labdeskRecordingDir';
-const SETTINGS_ACTIVITY_POLL_KEY = 'labdeskActivityPollSec';
-const SETTINGS_TOASTS_KEY = 'labdeskToastsEnabled';
+const SETTINGS_RECORDING_FPS_KEY = 'prodeskRecordingFps';
+const SETTINGS_RECORDING_DIR_KEY = 'prodeskRecordingDir';
+const SETTINGS_ACTIVITY_POLL_KEY = 'prodeskActivityPollSec';
+const SETTINGS_TOASTS_KEY = 'prodeskToastsEnabled';
 
 function getRecordingExportFps() {
     try {
@@ -661,7 +661,7 @@ function startGridRecording(idsOverride) {
         gridFrameImages.set(id, img);
     });
 
-    const tempDir = path.join(require('os').tmpdir(), `labdesk-grid-recording-${Date.now()}`);
+    const tempDir = path.join(require('os').tmpdir(), `prodesk-grid-recording-${Date.now()}`);
     fs.mkdirSync(tempDir, { recursive: true });
 
     recordingSession = {
@@ -748,7 +748,7 @@ function startRecording() {
         select.value = studentId;
     }
 
-    const tempDir = path.join(require('os').tmpdir(), `labdesk-recording-${Date.now()}`);
+    const tempDir = path.join(require('os').tmpdir(), `prodesk-recording-${Date.now()}`);
     fs.mkdirSync(tempDir, { recursive: true });
 
     recordingSession = {
@@ -2611,7 +2611,7 @@ function appendTeacherChatMessage(message) {
         // Native Windows toast (bottom-right) — shows even when window is minimized.
         try {
             ipcRenderer.invoke('show-chat-notification', {
-                title: `${sender} (LabDesk)`,
+                title: `${sender} (ProDesk)`,
                 body: preview.slice(0, 200)
             });
         } catch (_) { /* ignore */ }
@@ -2810,7 +2810,7 @@ let drawingStrokes = []; // Array of {tool, color, points: [{x, y}]}
 let currentStroke = null;
 let marksDirty = false;  // true when the teacher has drawn/cleared since last save/load
 
-const PDF_MARKS_STORAGE_PREFIX = 'labdesk-pdf-marks-';
+const PDF_MARKS_STORAGE_PREFIX = 'prodesk-pdf-marks-';
 
 // ===== Persisting PDF/slide marks (into the app) =====
 // Strokes are stored in localStorage keyed by filename, so the marks reappear
@@ -3368,7 +3368,7 @@ async function renderPdfIntoViewer(pdfUrl) {
         if (errEl) {
             errEl.hidden = false;
             const detail = pdfJsLoadError ? ` (${pdfJsLoadError.message || pdfJsLoadError})` : '';
-            errEl.textContent = `PDF engine not available${detail}. In the teacher-app folder run "npm install pdfjs-dist@3.11.174" and restart LabDesk Teacher.`;
+            errEl.textContent = `PDF engine not available${detail}. In the teacher-app folder run "npm install pdfjs-dist@3.11.174" and restart ProDesk Teacher.`;
         }
         return;
     }
@@ -8105,7 +8105,7 @@ function applyThemeSetting(theme) {
     document.body.classList.toggle('lm', light);
     // Switch the DaisyUI theme too, otherwise the converted components keep their
     // dark palette (dark cards / invisible text) on the light page.
-    document.documentElement.setAttribute('data-theme', light ? 'labdesk-light' : 'labdesk');
+    document.documentElement.setAttribute('data-theme', light ? 'prodesk-light' : 'prodesk');
     try {
         localStorage.setItem('ld-theme', light ? 'light' : 'dark');
     } catch (_error) {
@@ -8310,7 +8310,7 @@ function saveSettingsFromForm() {
 }
 
 function resetSettingsToDefaults() {
-    if (!confirm('Reset LabDesk preferences on this PC to defaults? Connection URL and teacher name will also reset.')) {
+    if (!confirm('Reset ProDesk preferences on this PC to defaults? Connection URL and teacher name will also reset.')) {
         return;
     }
 

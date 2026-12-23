@@ -24,8 +24,8 @@ const PORT = Number(process.env.PORT) || 3001;
 // Shared secret only the real Teacher app knows (set by teacher-app/main.js via env,
 // persisted in the data dir). Stops any other device on the LAN from registering as a
 // teacher and seizing control of student PCs.
-const TEACHER_TOKEN = String(process.env.LABDESK_TEACHER_TOKEN || '');
-const DATA_DIR = process.env.LABDESK_DATA_DIR || __dirname;
+const TEACHER_TOKEN = String(process.env.PRODESK_TEACHER_TOKEN || '');
+const DATA_DIR = process.env.PRODESK_DATA_DIR || __dirname;
 try {
     fs.mkdirSync(DATA_DIR, { recursive: true });
 } catch (_e) { /* ignore */ }
@@ -1178,7 +1178,7 @@ function requireApiToken(req, res, next) {
     if (!TEACHER_TOKEN) {
         return next();
     }
-    const headerToken = String(req.headers['x-labdesk-token'] || '').trim();
+    const headerToken = String(req.headers['x-prodesk-token'] || '').trim();
     const authHeader = String(req.headers.authorization || '');
     const bearer = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
     if (headerToken === TEACHER_TOKEN || bearer === TEACHER_TOKEN) {
@@ -1186,12 +1186,12 @@ function requireApiToken(req, res, next) {
     }
     return res.status(401).json({
         ok: false,
-        error: 'Unauthorized. Send the teacher token in X-LabDesk-Token or Authorization: Bearer <token>.'
+        error: 'Unauthorized. Send the teacher token in X-ProDesk-Token or Authorization: Bearer <token>.'
     });
 }
 
 app.get('/api/v1/health', (_req, res) => {
-    res.json({ ok: true, name: 'LabDesk', apiVersion: 'v1', time: new Date().toISOString() });
+    res.json({ ok: true, name: 'ProDesk', apiVersion: 'v1', time: new Date().toISOString() });
 });
 
 app.get('/api/v1/status', requireApiToken, (_req, res) => {
@@ -1696,7 +1696,7 @@ app.get('/api/assignments/:id/zip', (req, res) => {
 
     const os = require('os');
     const { execFileSync } = require('child_process');
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'labdesk-assign-'));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'prodesk-assign-'));
     try {
         const usedFolders = new Set();
         subs.forEach((sub) => {
@@ -1839,7 +1839,7 @@ app.post('/api/course-zip', express.json(), (req, res) => {
 
     const { execSync } = require('child_process');
     const os = require('os');
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'labdesk-zip-'));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'prodesk-zip-'));
     const zipPath = path.join(tmpDir, `${courseName || 'course'}-files.zip`);
 
     try {
@@ -3278,11 +3278,11 @@ io.on('connection', (socket) => {
     });
 });
 
-// If a LabDesk service is already listening on this port, keep this process alive
+// If a ProDesk service is already listening on this port, keep this process alive
 // in client-only mode instead of crashing the Teacher app.
 server.on('error', (error) => {
     if (error && error.code === 'EADDRINUSE') {
-        console.warn(`[SERVER] Port ${PORT} is already in use. Assuming a LabDesk server (service) is already running on this port.`);
+        console.warn(`[SERVER] Port ${PORT} is already in use. Assuming a ProDesk server (service) is already running on this port.`);
         return;
     }
     throw error;

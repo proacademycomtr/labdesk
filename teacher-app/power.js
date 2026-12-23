@@ -1,5 +1,5 @@
 /*
- * LabDesk Teacher — Power Management.
+ * ProDesk Teacher — Power Management.
  *
  * Sends remote power actions (shutdown, restart, log off) to all or selected
  * students. Also sends Wake-on-LAN magic packets to turn off/asleep PCs on.
@@ -8,7 +8,7 @@
     'use strict';
 
     function t(text) {
-        return window.LABDESK_t ? window.LABDESK_t(text) : text;
+        return window.PRODESK_t ? window.PRODESK_t(text) : text;
     }
 
     function getSocket() {

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">LabDesk Student</string>
+    <string name="app_name">ProDesk Student</string>
 
     <string name="login_title">Connect to your classroom</string>
     <string name="login_subtitle">Enter the teacher PC address on your lab network.</string>
@@ -85,9 +85,9 @@
     <string name="upload_failed">Upload failed: %1$s</string>
     <string name="server_choice_title">Shared file</string>
 
-    <string name="notification_channel_name">LabDesk connection</string>
+    <string name="notification_channel_name">ProDesk connection</string>
     <string name="notification_channel_capture">Screen sharing</string>
-    <string name="notification_title">LabDesk is connected</string>
+    <string name="notification_title">ProDesk is connected</string>
     <string name="notification_text">Connected to %1$s</string>
     <string name="notification_capture_title">Screen sharing is active</string>
     <string name="notification_capture_text">Your screen is visible to the teacher.</string>

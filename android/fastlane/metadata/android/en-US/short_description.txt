@@ -1,1 +1,1 @@
-Classroom client for LabDesk: chat, shared files, assignments, screen share.
+Classroom client for ProDesk: chat, shared files, assignments, screen share.

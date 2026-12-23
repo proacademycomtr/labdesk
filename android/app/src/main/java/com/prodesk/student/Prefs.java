@@ -1,10 +1,10 @@
-package com.labdesk.student;
+package com.prodesk.student;
 
 import android.content.Context;
 import android.content.SharedPreferences;
 
 public final class Prefs {
-    private static final String NAME = "labdesk_student";
+    private static final String NAME = "prodesk_student";
 
     private final SharedPreferences prefs;
 

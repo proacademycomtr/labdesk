@@ -1,10 +1,10 @@
 {
     "name": "teacher-app",
     "version": "1.0.0",
-    "description": "Teacher Desktop Application for Lab Management (LabDesk Teacher) — bundles its own LabDesk server.",
-    "homepage": "https://proacademycomtr.github.io/labdesk/",
+    "description": "Teacher Desktop Application for Lab Management (ProDesk Teacher) — bundles its own ProDesk server.",
+    "homepage": "https://proacademycomtr.github.io/prodesk/",
     "main": "main.js",
-    "author": "LabDesk",
+    "author": "ProDesk",
     "license": "ISC",
     "scripts": {
         "start": "npx electron .",
@@ -45,10 +45,10 @@
         "tailwindcss": "^3.4.13"
     },
     "build": {
-        "appId": "com.labdesk.teacher",
-        "productName": "LabDesk Teacher",
-        "executableName": "LabDeskTeacher",
-        "copyright": "Copyright © LabDesk",
+        "appId": "com.prodesk.teacher",
+        "productName": "ProDesk Teacher",
+        "executableName": "ProDeskTeacher",
+        "copyright": "Copyright © ProDesk",
         "forceCodeSigning": false,
         "directories": {
             "output": "dist",
@@ -91,11 +91,11 @@
             "allowElevation": true,
             "createDesktopShortcut": true,
             "createStartMenuShortcut": true,
-            "shortcutName": "LabDesk Teacher",
-            "artifactName": "LabDesk-Teacher-Setup-${version}.${ext}"
+            "shortcutName": "ProDesk Teacher",
+            "artifactName": "ProDesk-Teacher-Setup-${version}.${ext}"
         },
         "portable": {
-            "artifactName": "LabDesk-Teacher-${version}-portable.${ext}"
+            "artifactName": "ProDesk-Teacher-${version}-portable.${ext}"
         },
         "mac": {
             "category": "public.app-category.education",
@@ -116,19 +116,19 @@
                     ]
                 }
             ],
-            "artifactName": "LabDesk-Teacher-${version}-mac-${arch}.${ext}",
+            "artifactName": "ProDesk-Teacher-${version}-mac-${arch}.${ext}",
             "hardenedRuntime": false,
             "gatekeeperAssess": false,
             "extendInfo": {
-                "NSCameraUsageDescription": "LabDesk uses the camera for video lessons and monitoring.",
-                "NSMicrophoneUsageDescription": "LabDesk uses the microphone for voice chat and lessons.",
-                "NSAppleEventsUsageDescription": "LabDesk needs automation access to manage apps on this Mac."
+                "NSCameraUsageDescription": "ProDesk uses the camera for video lessons and monitoring.",
+                "NSMicrophoneUsageDescription": "ProDesk uses the microphone for voice chat and lessons.",
+                "NSAppleEventsUsageDescription": "ProDesk needs automation access to manage apps on this Mac."
             }
         },
         "linux": {
             "category": "Education",
       "icon": "build/icon.png",
-            "maintainer": "LabDesk <info@labdesk.local>",
+            "maintainer": "ProDesk <info@prodesk.local>",
             "target": [
                 {
                     "target": "AppImage",
@@ -144,7 +144,7 @@
                     ]
                 }
             ],
-            "artifactName": "LabDesk-Teacher-${version}-linux-${arch}.${ext}"
+            "artifactName": "ProDesk-Teacher-${version}-linux-${arch}.${ext}"
         }
     }
 }

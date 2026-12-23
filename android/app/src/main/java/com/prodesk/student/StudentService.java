@@ -1,4 +1,4 @@
-package com.labdesk.student;
+package com.prodesk.student;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -18,7 +18,7 @@ import androidx.core.content.ContextCompat;
 
 /** Keeps the process and the Socket.IO connection alive while the app is in the background. */
 public class StudentService extends Service {
-    public static final String CHANNEL_ID = "labdesk_connection";
+    public static final String CHANNEL_ID = "prodesk_connection";
     public static final int NOTIFICATION_ID = 1001;
 
     public static void start(Context context) {

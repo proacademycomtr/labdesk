@@ -1,15 +1,15 @@
-# LabDesk Student — Privacy Policy / Gizlilik Politikası
+# ProDesk Student — Privacy Policy / Gizlilik Politikası
 
 Last updated / Son güncelleme: 2026-12-17
 
 ## English
 
-LabDesk Student ("the app") is an Android classroom client for a self-hosted LabDesk server.
+ProDesk Student ("the app") is an Android classroom client for a self-hosted ProDesk server.
 The app has no developer-operated backend, no user accounts, no advertising, and no analytics.
 
 ### What the app sends
 
-The app sends the following information only to the LabDesk server address that the user
+The app sends the following information only to the ProDesk server address that the user
 enters on the login screen, over the school's local network:
 
 - Student name and device name (PC name) entered by the user.
@@ -27,12 +27,12 @@ The app does not collect or send this information to the app developer or to any
 
 Downloaded shared files are saved in the app's private downloads folder on the device.
 Login settings (server address, student name, device name) are stored only on the device.
-The LabDesk server is operated by the school or organization that uses it; its data storage
+The ProDesk server is operated by the school or organization that uses it; its data storage
 is controlled by that organization.
 
 ### Permissions
 
-- Internet / network state: to connect to the LabDesk server on the local network.
+- Internet / network state: to connect to the ProDesk server on the local network.
 - Foreground service: to keep the classroom connection alive while the app is in the background.
 - Screen capture (MediaProjection): only after the user approves the Android prompt, to send
   screen frames to the teacher while screen sharing is active.
@@ -51,18 +51,18 @@ the app are responsible for obtaining any consent required for their classroom u
 
 ### Contact
 
-For privacy questions, contact the organization that runs your LabDesk server, or open an issue
-in the LabDesk repository.
+For privacy questions, contact the organization that runs your ProDesk server, or open an issue
+in the ProDesk repository.
 
 ## Türkçe
 
-LabDesk Öğrenci ("uygulama"), kendi sunucusunda çalışan LabDesk'e bağlanan bir Android sınıf
+ProDesk Öğrenci ("uygulama"), kendi sunucusunda çalışan ProDesk'e bağlanan bir Android sınıf
 istemcisidir. Uygulamanın geliştiriciye ait bir sunucusu, kullanıcı hesabı, reklamı veya
 analiz aracı yoktur.
 
 ### Uygulamanın gönderdiği bilgiler
 
-Uygulama aşağıdaki bilgileri yalnızca kullanıcının giriş ekranında yazdığı LabDesk sunucu
+Uygulama aşağıdaki bilgileri yalnızca kullanıcının giriş ekranında yazdığı ProDesk sunucu
 adresine, okulun yerel ağı üzerinden gönderir:
 
 - Kullanıcının yazdığı öğrenci adı ve cihaz adı (PC adı).
@@ -80,11 +80,11 @@ Uygulama bu bilgileri geliştiriciye veya üçüncü taraflara toplamaz ve gönd
 
 İndirilen ortak dosyalar cihazdaki uygulamaya özel indirilenler klasörüne kaydedilir.
 Giriş ayarları (sunucu adresi, öğrenci adı, cihaz adı) yalnızca cihazda saklanır.
-LabDesk sunucusunu kullanan okul veya kurum işletir; sunucudaki verileri o kurum yönetir.
+ProDesk sunucusunu kullanan okul veya kurum işletir; sunucudaki verileri o kurum yönetir.
 
 ### İzinler
 
-- İnternet / ağ durumu: yerel ağdaki LabDesk sunucusuna bağlanmak için.
+- İnternet / ağ durumu: yerel ağdaki ProDesk sunucusuna bağlanmak için.
 - Ön plan servisi: uygulama arka plandayken sınıf bağlantısını açık tutmak için.
 - Ekran yakalama (MediaProjection): yalnızca kullanıcı Android izin penceresini onayladıktan sonra,
   ekran paylaşımı açıkken öğretmene kare göndermek için.
@@ -103,5 +103,5 @@ kullanan okullar, kendi kullanımları için gerekli izinleri almakla sorumludur
 
 ### İletişim
 
-Gizlilik soruları için LabDesk sunucunuzu işleten kuruluşla iletişime geçin veya LabDesk
+Gizlilik soruları için ProDesk sunucunuzu işleten kuruluşla iletişime geçin veya ProDesk
 deposunda bir konu (issue) açın.

@@ -7,9 +7,9 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 
-const SERVICE_NAME = 'labdesk-server';
-const SERVICE_LABEL = 'com.labdesk.server';
-const WINDOWS_TASK = 'LabDeskServer';
+const SERVICE_NAME = 'prodesk-server';
+const SERVICE_LABEL = 'com.prodesk.server';
+const WINDOWS_TASK = 'ProDeskServer';
 const DEFAULT_PORT = 3001;
 
 function repoRoot() {
@@ -38,14 +38,14 @@ function appDataBase() {
 function defaultDataDir(systemWide) {
     if (systemWide) {
         if (process.platform === 'darwin') {
-            return path.join('/Library', 'Application Support', 'LabDesk', 'server-data');
+            return path.join('/Library', 'Application Support', 'ProDesk', 'server-data');
         }
         if (process.platform === 'win32') {
-            return path.join(process.env.ProgramData || 'C:\\ProgramData', 'LabDesk', 'server-data');
+            return path.join(process.env.ProgramData || 'C:\\ProgramData', 'ProDesk', 'server-data');
         }
-        return '/var/lib/labdesk/server-data';
+        return '/var/lib/prodesk/server-data';
     }
-    return path.join(appDataBase(), 'LabDesk Teacher', 'labdesk-server-data');
+    return path.join(appDataBase(), 'ProDesk Teacher', 'prodesk-server-data');
 }
 
 function ensureToken(dataDir, explicitToken) {
@@ -103,11 +103,11 @@ function requireRoot(command) {
 
 function ensureServerFiles() {
     if (!fs.existsSync(serverEntry())) {
-        throw new Error(`LabDesk server not found at ${serverEntry()}. Run this CLI from the LabDesk repository.`);
+        throw new Error(`ProDesk server not found at ${serverEntry()}. Run this CLI from the ProDesk repository.`);
     }
     const nodeModules = path.join(repoRoot(), 'teacher-app', 'node_modules');
     if (!fs.existsSync(nodeModules)) {
-        throw new Error('LabDesk server dependencies are missing. Run "npm install --omit=dev" in the teacher-app folder first.');
+        throw new Error('ProDesk server dependencies are missing. Run "npm install --omit=dev" in the teacher-app folder first.');
     }
 }
 
@@ -144,7 +144,7 @@ function systemctl(systemWide, args) {
 
 function linuxUnitContent(config) {
     return `[Unit]
-Description=LabDesk Server
+Description=ProDesk Server
 After=network-online.target
 Wants=network-online.target
 
@@ -153,8 +153,8 @@ Type=simple
 WorkingDirectory=${config.serverDir}
 ExecStart="${config.nodePath}" "${config.entry}"
 Environment=PORT=${config.port}
-Environment=LABDESK_DATA_DIR=${config.dataDir}
-Environment=LABDESK_TEACHER_TOKEN=${config.token}
+Environment=PRODESK_DATA_DIR=${config.dataDir}
+Environment=PRODESK_TEACHER_TOKEN=${config.token}
 Restart=always
 RestartSec=5
 
@@ -222,9 +222,9 @@ function launchPlistContent(config) {
     <dict>
         <key>PORT</key>
         <string>${xmlEscape(config.port)}</string>
-        <key>LABDESK_DATA_DIR</key>
+        <key>PRODESK_DATA_DIR</key>
         <string>${xmlEscape(config.dataDir)}</string>
-        <key>LABDESK_TEACHER_TOKEN</key>
+        <key>PRODESK_TEACHER_TOKEN</key>
         <string>${xmlEscape(config.token)}</string>
     </dict>
     <key>RunAtLoad</key>
@@ -298,7 +298,7 @@ function macStop(systemWide) {
 
 // ===== Windows (Task Scheduler) =====
 function windowsCmdPath(dataDir) {
-    return path.join(dataDir, 'labdesk-service.cmd');
+    return path.join(dataDir, 'prodesk-service.cmd');
 }
 
 function windowsCmdContent(config) {
@@ -307,8 +307,8 @@ function windowsCmdContent(config) {
         '@echo off',
         `cd /d "${config.serverDir}"`,
         `set "PORT=${config.port}"`,
-        `set "LABDESK_DATA_DIR=${config.dataDir}"`,
-        `set "LABDESK_TEACHER_TOKEN=${config.token}"`,
+        `set "PRODESK_DATA_DIR=${config.dataDir}"`,
+        `set "PRODESK_TEACHER_TOKEN=${config.token}"`,
         `if not exist "${config.logDir}" mkdir "${config.logDir}"`,
         `"${config.nodePath}" "${config.entry}" >> "${logFile}" 2>&1`,
         ''
@@ -337,10 +337,10 @@ function windowsInstall(config) {
 
 // ===== CLI entry =====
 function printServiceHelp() {
-    console.log(`Usage: labdesk service <command> [options]
+    console.log(`Usage: prodesk service <command> [options]
 
 Commands:
-  install [options]      Install the LabDesk server as an OS service and start it
+  install [options]      Install the ProDesk server as an OS service and start it
       --port <port>          Server port (default: 3001)
       --data-dir <path>      Server data folder (default: OS app-data folder)
       --token <token>        Teacher token (default: reuse existing or generate)
@@ -366,7 +366,7 @@ async function runServiceCommand(positional, flags) {
 
     const supported = ['install', 'uninstall', 'start', 'stop', 'restart', 'status', 'logs'];
     if (supported.indexOf(sub) === -1) {
-        throw new Error('Usage: labdesk service <install|uninstall|start|stop|restart|status|logs>');
+        throw new Error('Usage: prodesk service <install|uninstall|start|stop|restart|status|logs>');
     }
 
     const systemWide = Boolean(flags.system);
@@ -407,7 +407,7 @@ async function runServiceCommand(positional, flags) {
         } else {
             throw new Error(`Unsupported platform: ${process.platform}`);
         }
-        console.log('LabDesk server service installed and started.');
+        console.log('ProDesk server service installed and started.');
         console.log(`  Server URL : http://localhost:${port}`);
         console.log(`  Data folder: ${dataDir}`);
         console.log(`  Token file : ${path.join(dataDir, 'teacher-token.txt')}`);
@@ -417,20 +417,20 @@ async function runServiceCommand(positional, flags) {
     if (process.platform === 'linux') {
         const unitPath = linuxUnitPath(systemWide);
         if (!fs.existsSync(unitPath) && sub !== 'logs') {
-            console.log('LabDesk service is not installed.');
+            console.log('ProDesk service is not installed.');
             return;
         }
         if (sub === 'uninstall') {
             systemctl(systemWide, ['disable', '--now', SERVICE_NAME]);
             fs.unlinkSync(unitPath);
             systemctl(systemWide, ['daemon-reload']);
-            console.log('LabDesk service removed.');
+            console.log('ProDesk service removed.');
             return;
         }
         if (sub === 'status') {
             const active = systemctl(systemWide, ['is-active', SERVICE_NAME]);
             const state = active.stdout.trim() || (active.ok ? 'active' : 'inactive');
-            console.log(`LabDesk service: ${state}`);
+            console.log(`ProDesk service: ${state}`);
             if (!active.ok) {
                 process.exitCode = 1;
             }
@@ -451,47 +451,47 @@ async function runServiceCommand(positional, flags) {
         if (!res.ok) {
             throw new Error(`systemctl ${action} failed: ${res.stderr.trim()}`);
         }
-        console.log(`LabDesk service: ${action} requested.`);
+        console.log(`ProDesk service: ${action} requested.`);
         return;
     }
 
     if (process.platform === 'darwin') {
         const plistPath = launchPlistPath(systemWide);
         if (!fs.existsSync(plistPath) && sub !== 'logs') {
-            console.log('LabDesk service is not installed.');
+            console.log('ProDesk service is not installed.');
             return;
         }
         if (sub === 'uninstall') {
             macStop(systemWide);
             fs.unlinkSync(plistPath);
-            console.log('LabDesk service removed.');
+            console.log('ProDesk service removed.');
             return;
         }
         if (sub === 'start') {
             macStart(systemWide, plistPath);
-            console.log('LabDesk service: start requested.');
+            console.log('ProDesk service: start requested.');
             return;
         }
         if (sub === 'stop') {
             macStop(systemWide);
-            console.log('LabDesk service: stopped.');
+            console.log('ProDesk service: stopped.');
             return;
         }
         if (sub === 'restart') {
             macStop(systemWide);
             macStart(systemWide, plistPath);
-            console.log('LabDesk service: restarted.');
+            console.log('ProDesk service: restarted.');
             return;
         }
         if (sub === 'status') {
             const loaded = launchIsLoaded(systemWide);
             if (!loaded.ok) {
-                console.log('LabDesk service: stopped (installed)');
+                console.log('ProDesk service: stopped (installed)');
                 process.exitCode = 1;
                 return;
             }
             const running = /state\s*=\s*running/i.test(loaded.stdout);
-            console.log(`LabDesk service: ${running ? 'running' : 'stopped (loaded)'}`);
+            console.log(`ProDesk service: ${running ? 'running' : 'stopped (loaded)'}`);
             if (!running) {
                 process.exitCode = 1;
             }
@@ -514,7 +514,7 @@ async function runServiceCommand(positional, flags) {
         if (sub === 'uninstall') {
             const query = schtasks(['/Query', '/TN', WINDOWS_TASK]);
             if (!query.ok && !fs.existsSync(cmdPath)) {
-                console.log('LabDesk service is not installed.');
+                console.log('ProDesk service is not installed.');
                 return;
             }
             schtasks(['/End', '/TN', WINDOWS_TASK]);
@@ -523,7 +523,7 @@ async function runServiceCommand(positional, flags) {
                 throw new Error(`schtasks delete failed: ${res.stderr.trim()}. Run as Administrator.`);
             }
             try { fs.unlinkSync(cmdPath); } catch (_e) { /* ignore */ }
-            console.log('LabDesk service removed.');
+            console.log('ProDesk service removed.');
             return;
         }
         if (sub === 'start') {
@@ -531,7 +531,7 @@ async function runServiceCommand(positional, flags) {
             if (!res.ok) {
                 throw new Error(`schtasks run failed: ${res.stderr.trim()}. Run as Administrator.`);
             }
-            console.log('LabDesk service: start requested.');
+            console.log('ProDesk service: start requested.');
             return;
         }
         if (sub === 'stop') {
@@ -539,7 +539,7 @@ async function runServiceCommand(positional, flags) {
             if (!res.ok) {
                 throw new Error(`schtasks end failed: ${res.stderr.trim()}. Run as Administrator.`);
             }
-            console.log('LabDesk service: stopped.');
+            console.log('ProDesk service: stopped.');
             return;
         }
         if (sub === 'restart') {
@@ -548,18 +548,18 @@ async function runServiceCommand(positional, flags) {
             if (!res.ok) {
                 throw new Error(`schtasks run failed: ${res.stderr.trim()}. Run as Administrator.`);
             }
-            console.log('LabDesk service: restarted.');
+            console.log('ProDesk service: restarted.');
             return;
         }
         if (sub === 'status') {
             const res = schtasks(['/Query', '/TN', WINDOWS_TASK, '/FO', 'LIST']);
             if (!res.ok) {
-                console.log('LabDesk service is not installed.');
+                console.log('ProDesk service is not installed.');
                 return;
             }
             const match = /Status:\s*([^\r\n]+)/i.exec(res.stdout);
             const state = match ? match[1].trim() : 'installed';
-            console.log(`LabDesk service: ${state}`);
+            console.log(`ProDesk service: ${state}`);
             return;
         }
         if (sub === 'logs') {

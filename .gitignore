@@ -3,7 +3,7 @@ node_modules/
 *.log
 .DS_Store
 
-# LabDesk local data
+# ProDesk local data
 teacher-app/server/shared-folder.json
 teacher-app/server/announcements.json
 teacher-app/server/assignments.json

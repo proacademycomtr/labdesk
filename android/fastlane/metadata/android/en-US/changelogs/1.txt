@@ -1,1 +1,1 @@
-First release of LabDesk Student for Android: announcements, chat, shared files, assignments, teacher screen view and opt-in screen sharing.
+First release of ProDesk Student for Android: announcements, chat, shared files, assignments, teacher screen view and opt-in screen sharing.

@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "LabDeskStudent"
+rootProject.name = "ProDeskStudent"
 include ':app'

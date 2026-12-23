@@ -1,5 +1,5 @@
 /*
- * LabDesk Teacher — Shared Folder + Announcements.
+ * ProDesk Teacher — Shared Folder + Announcements.
  *
  * Shared folder:
  *   - Teacher and students upload files. All files are listed for everyone.
@@ -14,7 +14,7 @@
     'use strict';
 
     function t(text) {
-        return window.LABDESK_t ? window.LABDESK_t(text) : text;
+        return window.PRODESK_t ? window.PRODESK_t(text) : text;
     }
 
     function apiBase() {

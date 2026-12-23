@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🌐 LabDesk — Network Setup
+# 🌐 ProDesk — Network Setup
 
 **Connect the Teacher PC and Student PCs over the same Wi-Fi / LAN.**
 
@@ -45,7 +45,7 @@ IPv4 Address. . . . . . . . . . . : 192.168.1.100
 **Step 2 — Allow port `3001` through the firewall** (PowerShell, *Run as Administrator*):
 
 ```powershell
-New-NetFirewallRule -DisplayName "LabDesk Server" -Direction Inbound -LocalPort 3001 -Protocol TCP -Action Allow
+New-NetFirewallRule -DisplayName "ProDesk Server" -Direction Inbound -LocalPort 3001 -Protocol TCP -Action Allow
 ```
 
 **Step 3 — Start the Teacher app** (the server is built in):
@@ -55,7 +55,7 @@ cd teacher-app
 npm start
 ```
 
-> With the packaged installer, just open **LabDesk Teacher** — the server starts automatically.
+> With the packaged installer, just open **ProDesk Teacher** — the server starts automatically.
 
 ---
 
@@ -101,7 +101,7 @@ If the page loads or connects (no timeout), the server is reachable.
 |---|---|
 | Student can't connect | Check both PCs are on the same network; verify the IP and port `3001` are correct. |
 | Firewall is blocking | Run the `New-NetFirewallRule` command above (admin PowerShell). |
-| `EADDRINUSE :3001` | Another LabDesk/server is already running — close it, or run on a different port with `set PORT=3002`. |
+| `EADDRINUSE :3001` | Another ProDesk/server is already running — close it, or run on a different port with `set PORT=3002`. |
 | Ping works but no connection | Confirm the Teacher app is actually running and the firewall rule exists. |
 | Different network / Wi-Fi | Put them on the same LAN, or join all PCs to one virtual network with a VPN (ZeroTier / Hamachi). |
 
@@ -121,5 +121,5 @@ For large classes, prefer wired LAN over Wi-Fi.
 ---
 
 <div align="center">
-<sub>Use within a trusted lab network · Windows-first · LabDesk</sub>
+<sub>Use within a trusted lab network · Windows-first · ProDesk</sub>
 </div>
