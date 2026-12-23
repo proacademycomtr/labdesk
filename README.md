@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🖥️ LabDesk
+# 🖥️ ProDesk
 
 **Self-hosted classroom remote-desktop and exam-lockdown suite for Windows labs.**
 
@@ -10,7 +10,7 @@ Monitor, control, and lock down every PC in a computer lab from one teacher mach
 [![Electron](https://img.shields.io/badge/Electron-2B2E3A?logo=electron&logoColor=9FEAF9)](https://www.electronjs.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![Socket.IO](https://img.shields.io/badge/Socket.IO-010101?logo=socketdotio&logoColor=white)](https://socket.io/)
-[![Release](https://img.shields.io/badge/release-v1.0.0-blue)](https://github.com/intelligentlab-ai/labdesk/releases)
+[![Release](https://img.shields.io/badge/release-v1.0.0-blue)](https://github.com/proacademycomtr/prodesk/releases)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](#contributing)
 
 [Download](#download) · [Quick Start](#getting-started) · [Features](#features) · [Contributing](#contributing) · [Report a Bug](#issue-tracking)
@@ -50,7 +50,7 @@ Monitor, control, and lock down every PC in a computer lab from one teacher mach
 
 ## About
 
-**LabDesk** is a complete classroom and computer-lab management platform for schools,
+**ProDesk** is a complete classroom and computer-lab management platform for schools,
 universities, coaching centers, and corporate training rooms. From a single teacher's
 computer, an instructor can watch every student's screen live, take remote control to guide
 or demonstrate, freeze machines to hold attention, lock down PCs during exams (restricting
@@ -61,7 +61,7 @@ network, with **no monthly cloud subscription** and **no student data leaving th
 Its potential is straightforward: any organization that runs supervised computer labs —
 academic exams, coding and IT classes, certification testing, digital-literacy or corporate
 training — can turn an ordinary room of PCs into a fully monitored, exam-ready,
-tamper-resistant environment. Because it is self-hosted and deployed once per site, LabDesk
+tamper-resistant environment. Because it is self-hosted and deployed once per site, ProDesk
 offers a **lower-cost, data-private alternative** to recurring per-seat licenses charged by
 established commercial tools (such as Faronics Insight, Classroom Spy), while giving each
 institution complete ownership and control of its own setup.
@@ -74,7 +74,7 @@ institution complete ownership and control of its own setup.
 
 ## Download
 
-Use the download website: **[proacademycomtr.github.io/labdesk](https://proacademycomtr.github.io/labdesk/)** (Turkish and English).
+Use the download website: **[proacademycomtr.github.io/prodesk](https://proacademycomtr.github.io/prodesk/)** (Turkish and English).
 
 | Component | Installs on | Available for |
 |---|---|---|
@@ -83,7 +83,7 @@ Use the download website: **[proacademycomtr.github.io/labdesk](https://proacade
 | **Student (Android)** | Student phones / tablets | Google Play — coming soon |
 | **Student (iOS)** | Student iPhones / iPads | App Store — coming soon |
 
-Installers are built by the [Build Desktop Releases](.github/workflows/release.yml) workflow and attached to **[GitHub Releases](https://github.com/proacademycomtr/labdesk/releases)**.
+Installers are built by the [Build Desktop Releases](.github/workflows/release.yml) workflow and attached to **[GitHub Releases](https://github.com/proacademycomtr/prodesk/releases)**.
 
 > The installers are not code-signed yet. On Windows, SmartScreen may warn on first launch: choose **More info → Run anyway**. On macOS, right-click the app and choose **Open** the first time.
 
@@ -120,9 +120,9 @@ Installers are built by the [Build Desktop Releases](.github/workflows/release.y
 
 ## Feature Comparison
 
-How LabDesk compares to established commercial classroom-management tools.
+How ProDesk compares to established commercial classroom-management tools.
 
-| Feature | LabDesk | Faronics Insight | Classroom Spy |
+| Feature | ProDesk | Faronics Insight | Classroom Spy |
 |---|:---:|:---:|:---:|
 | Real-time screen grid | ✓ | ✓ | ✓ |
 | Remote keyboard / mouse | ✓ | ✕ | ✕ |
@@ -182,23 +182,23 @@ How LabDesk compares to established commercial classroom-management tools.
 
 ### Option A — Install the Prebuilt App (end users)
 
-1. On the **teacher PC**, run `LabDesk-Teacher-Setup-1.0.0.exe`.
-2. On **each student PC**, run `LabDesk-Student-Setup-1.0.0.exe`.
+1. On the **teacher PC**, run `ProDesk-Teacher-Setup-1.0.0.exe`.
+2. On **each student PC**, run `ProDesk-Student-Setup-1.0.0.exe`.
 3. Find the teacher's IPv4 address — open Command Prompt on the teacher PC and run:
    ```bat
    ipconfig
    ```
    Look for `IPv4 Address` (e.g. `192.168.1.50`).
 4. In each student app, set the server address to `http://<teacher-ip>:3001`.
-5. Allow LabDesk through Windows Defender Firewall on the teacher PC when prompted (**Private networks**).
+5. Allow ProDesk through Windows Defender Firewall on the teacher PC when prompted (**Private networks**).
 
 Jump to [Usage](#usage) to run your first session.
 
 ### Option B — Run from Source (developers)
 
 ```bash
-git clone https://github.com/intelligentlab-ai/labdesk.git
-cd labdesk
+git clone https://github.com/proacademycomtr/prodesk.git
+cd prodesk
 ```
 
 Open the folder in VS Code (**File → Open Folder…**), then open a terminal with <kbd>Ctrl</kbd> + <kbd>`</kbd>. You'll run the two apps in **two separate terminals** — click **＋** in the terminal panel to add a second one.
@@ -224,7 +224,7 @@ The teacher window opens with the dashboard **and** the built-in server (port **
 >
 > Then put a long random value in `.env`:
 > ```
-> LABDESK_TEACHER_TOKEN=your-long-random-secret
+> PRODESK_TEACHER_TOKEN=your-long-random-secret
 > ```
 > Generate one with: `node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"`
 
@@ -290,21 +290,21 @@ Platform notes:
 
 - **Windows** has the full feature set (PowerPoint/Word/Excel COM conversion, PowerShell helpers, input locking, elevated auto-start).
 - **macOS** needs **Screen Recording** permission (System Settings > Privacy & Security > Screen Recording). The app asks for it at first start. Office preview and PowerPoint slide conversion use LibreOffice (`soffice`) when Microsoft Office is not available. Unsigned builds may need right-click > Open on first launch.
-- **Linux** uses LibreOffice (`soffice`) for Office preview/slide conversion and needs the `zip` package for ZIP exports. Screen capture and remote control need an X11 session; on Wayland they are limited. Auto-start writes `~/.config/autostart/labdesk-student.desktop`.
+- **Linux** uses LibreOffice (`soffice`) for Office preview/slide conversion and needs the `zip` package for ZIP exports. Screen capture and remote control need an X11 session; on Wayland they are limited. Auto-start writes `~/.config/autostart/prodesk-student.desktop`.
 - Build each target on its own OS. Cross-compiling from Windows to macOS or Linux is not supported.
 
 ## REST API & CLI
 
-The LabDesk server exposes a JSON REST API under `/api/v1` and ships with a small CLI that uses it. Both talk to the same server as the Teacher app (default `http://localhost:3001`).
+The ProDesk server exposes a JSON REST API under `/api/v1` and ships with a small CLI that uses it. Both talk to the same server as the Teacher app (default `http://localhost:3001`).
 
 ### Authentication
 
-When the Teacher app starts the server it generates a per-PC teacher token and writes it to `labdesk-server-data/teacher-token.txt` inside the Electron user-data folder (or set `LABDESK_TEACHER_TOKEN`). Send the token with every `/api/v1` request in either header:
+When the Teacher app starts the server it generates a per-PC teacher token and writes it to `prodesk-server-data/teacher-token.txt` inside the Electron user-data folder (or set `PRODESK_TEACHER_TOKEN`). Send the token with every `/api/v1` request in either header:
 
-- `X-LabDesk-Token: <token>`
+- `X-ProDesk-Token: <token>`
 - `Authorization: Bearer <token>`
 
-The CLI finds the token file automatically, or pass `--token` / set `LABDESK_TOKEN`.
+The CLI finds the token file automatically, or pass `--token` / set `PRODESK_TOKEN`.
 
 ### Endpoints
 
@@ -323,74 +323,74 @@ Example:
 ```bash
 curl -X POST http://localhost:3001/api/v1/announcements \
   -H "Content-Type: application/json" \
-  -H "X-LabDesk-Token: $LABDESK_TOKEN" \
+  -H "X-ProDesk-Token: $PRODESK_TOKEN" \
   -d '{"title":"Break","message":"5 minute break","durationSec":30,"targets":"all"}'
 ```
 
 ### CLI
 
 ```bash
-node cli/labdesk.js status
-node cli/labdesk.js students
-node cli/labdesk.js announce "Lab will close in 10 minutes" --title Notice --duration 30 --all
-node cli/labdesk.js power shutdown --students <id1>,<id2> --delay 60
-node cli/labdesk.js wake --all
-node cli/labdesk.js shared list
-node cli/labdesk.js shared upload ./worksheet.pdf --title "Worksheet 1"
-node cli/labdesk.js shared download <file-id> -o worksheet.pdf
-node cli/labdesk.js shared delete <file-id>
+node cli/prodesk.js status
+node cli/prodesk.js students
+node cli/prodesk.js announce "Lab will close in 10 minutes" --title Notice --duration 30 --all
+node cli/prodesk.js power shutdown --students <id1>,<id2> --delay 60
+node cli/prodesk.js wake --all
+node cli/prodesk.js shared list
+node cli/prodesk.js shared upload ./worksheet.pdf --title "Worksheet 1"
+node cli/prodesk.js shared download <file-id> -o worksheet.pdf
+node cli/prodesk.js shared delete <file-id>
 ```
 
-Run `npm link` in the repo root to install `labdesk` as a global command. Use `--server <url>` or `LABDESK_URL` for a remote server.
+Run `npm link` in the repo root to install `prodesk` as a global command. Use `--server <url>` or `PRODESK_URL` for a remote server.
 
 ## System Service
 
-You can run the LabDesk server as an operating-system service. It starts at boot and keeps running without the Teacher app window. The service runs the same `teacher-app/server/index.js` and keeps its data (uploads, shared folder, announcements, teacher token) in the OS app-data folder.
+You can run the ProDesk server as an operating-system service. It starts at boot and keeps running without the Teacher app window. The service runs the same `teacher-app/server/index.js` and keeps its data (uploads, shared folder, announcements, teacher token) in the OS app-data folder.
 
 ```bash
-node cli/labdesk.js service install          # install and start
-node cli/labdesk.js service status
-node cli/labdesk.js service logs
-node cli/labdesk.js service restart
-node cli/labdesk.js service stop
-node cli/labdesk.js service uninstall
+node cli/prodesk.js service install          # install and start
+node cli/prodesk.js service status
+node cli/prodesk.js service logs
+node cli/prodesk.js service restart
+node cli/prodesk.js service stop
+node cli/prodesk.js service uninstall
 ```
 
 Options for `install`:
 
 - `--port <port>` — server port (default `3001`).
-- `--data-dir <path>` — data folder. The default is the shared Teacher data folder (`labdesk-server-data`), so the REST API token and the CLI work the same way.
+- `--data-dir <path>` — data folder. The default is the shared Teacher data folder (`prodesk-server-data`), so the REST API token and the CLI work the same way.
 - `--token <token>` — teacher token. By default the service reuses `teacher-token.txt` in the data folder, or creates one.
 - `--system` — install system-wide (needs root/admin; Linux: `/etc/systemd/system`, macOS: `/Library/LaunchDaemons`).
 
 Platform details:
 
-- **Linux**: systemd unit `labdesk-server.service`. A user install writes to `~/.config/systemd/user` and tries `loginctl enable-linger` so it starts at boot before login. A system install uses `/etc/systemd/system` and `/var/lib/labdesk/server-data`. Logs go to the systemd journal (`journalctl --user -u labdesk-server`).
-- **macOS**: launchd agent `com.labdesk.server` in `~/Library/LaunchAgents` (or `/Library/LaunchDaemons` with `--system`). Logs go to `logs/server.log` and `logs/server-error.log` in the data folder. If the repository is inside `Documents`, `Desktop` or `Downloads`, macOS may ask for Files and Folders access the first time the service starts. Allow it, or keep the repository in another folder.
-- **Windows**: scheduled task `LabDeskServer` that runs the server as `SYSTEM` at boot. Run the install from an Administrator terminal. Logs go to `logs\server.log` in the data folder.
+- **Linux**: systemd unit `prodesk-server.service`. A user install writes to `~/.config/systemd/user` and tries `loginctl enable-linger` so it starts at boot before login. A system install uses `/etc/systemd/system` and `/var/lib/prodesk/server-data`. Logs go to the systemd journal (`journalctl --user -u prodesk-server`).
+- **macOS**: launchd agent `com.prodesk.server` in `~/Library/LaunchAgents` (or `/Library/LaunchDaemons` with `--system`). Logs go to `logs/server.log` and `logs/server-error.log` in the data folder. If the repository is inside `Documents`, `Desktop` or `Downloads`, macOS may ask for Files and Folders access the first time the service starts. Allow it, or keep the repository in another folder.
+- **Windows**: scheduled task `ProDeskServer` that runs the server as `SYSTEM` at boot. Run the install from an Administrator terminal. Logs go to `logs\server.log` in the data folder.
 
-If the service is already using port `3001`, the Teacher app skips its own embedded server and uses the running one. The server dependencies must exist in `teacher-app` (`npm install --omit=dev`). If you install the service with a custom `--data-dir` or `--token`, start the Teacher app with the same `LABDESK_TEACHER_TOKEN` so its renderer can authenticate.
+If the service is already using port `3001`, the Teacher app skips its own embedded server and uses the running one. The server dependencies must exist in `teacher-app` (`npm install --omit=dev`). If you install the service with a custom `--data-dir` or `--token`, start the Teacher app with the same `PRODESK_TEACHER_TOKEN` so its renderer can authenticate.
 
 ---
 
 ## Website & Student Setup Links
 
-LabDesk has a static website in [`docs/`](docs/) that GitHub Pages serves at
-**https://proacademycomtr.github.io/labdesk/**. It has a Turkish / English switch and lists
+ProDesk has a static website in [`docs/`](docs/) that GitHub Pages serves at
+**https://proacademycomtr.github.io/prodesk/**. It has a Turkish / English switch and lists
 downloads for the Teacher and Student apps on Windows, macOS and Linux, Google Play, and the
 App Store ("coming soon").
 
 The **Create a Student Page** section removes manual IP entry for students:
 
 1. The teacher types their PC's IP address (for example `192.168.1.20`; port 3001 is added when missing).
-2. The page creates a shareable student page URL (`student.html?server=http://192.168.1.20:3001`), a direct `labdesk://setup?server=...` link, and a QR code.
-3. The student installs LabDesk Student once, opens the student page, and clicks **Open App and Connect**.
-4. The `labdesk` protocol opens the app, saves the server address, and auto-connects. The address stays saved for later launches.
+2. The page creates a shareable student page URL (`student.html?server=http://192.168.1.20:3001`), a direct `prodesk://setup?server=...` link, and a QR code.
+3. The student installs ProDesk Student once, opens the student page, and clicks **Open App and Connect**.
+4. The `prodesk` protocol opens the app, saves the server address, and auto-connects. The address stays saved for later launches.
 
 The installer does not contain a per-teacher IP address; the IP is delivered by the setup link.
 The site is fully static, so no server is needed besides GitHub Pages.
 
-- **Release builds:** push a `v*` tag or run the **Build Desktop Releases** workflow manually. It builds the apps on Windows, macOS and Linux and publishes fixed-name assets such as `LabDesk-Student-Windows-x64.exe` and `LabDesk-Teacher-Linux-x64.AppImage` to the latest GitHub Release.
+- **Release builds:** push a `v*` tag or run the **Build Desktop Releases** workflow manually. It builds the apps on Windows, macOS and Linux and publishes fixed-name assets such as `ProDesk-Student-Windows-x64.exe` and `ProDesk-Teacher-Linux-x64.AppImage` to the latest GitHub Release.
 - **Store links:** set `PLAY_STORE_URL` and `APP_STORE_URL` at the top of [`docs/app.js`](docs/app.js) when the listings go live.
 - **Pages setup:** enable GitHub Pages for the `main` branch, `/docs` folder.
 
@@ -525,11 +525,11 @@ Contributions are welcome and appreciated — bug reports, docs fixes, translati
 
 ```bash
 # 1. Fork the repo on GitHub, then clone your fork
-git clone https://github.com/<your-username>/labdesk.git
-cd labdesk
+git clone https://github.com/<your-username>/prodesk.git
+cd prodesk
 
 # 2. Add the upstream remote so you can stay in sync
-git remote add upstream https://github.com/intelligentlab-ai/labdesk.git
+git remote add upstream https://github.com/proacademycomtr/prodesk.git
 
 # 3. Install dependencies for both apps
 cd teacher-app && npm install && npx @electron/rebuild -f -w better-sqlite3 && cd ..
@@ -560,7 +560,7 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 
 feat(teacher): add per-student bandwidth indicator to the grid
 fix(student): prevent tray icon duplication after watchdog restart
-docs(readme): document the LABDESK_TEACHER_TOKEN variable
+docs(readme): document the PRODESK_TEACHER_TOKEN variable
 ```
 
 Types: `feat` · `fix` · `docs` · `style` · `refactor` · `perf` · `test` · `build` · `ci` · `chore`.
@@ -595,13 +595,13 @@ Types: `feat` · `fix` · `docs` · `style` · `refactor` · `perf` · `test` ·
 
 ### A Note on Sensitive Features
 
-LabDesk includes monitoring and lockdown capabilities. Contributions that add **covert operation, detection evasion, or hidden data exfiltration** will be declined. Features must remain visible and disclosable to the people being monitored — that boundary is not negotiable, and PRs that cross it will be closed without merge.
+ProDesk includes monitoring and lockdown capabilities. Contributions that add **covert operation, detection evasion, or hidden data exfiltration** will be declined. Features must remain visible and disclosable to the people being monitored — that boundary is not negotiable, and PRs that cross it will be closed without merge.
 
 ---
 
 ## Issue Tracking
 
-All bugs, features, and questions are tracked in **[GitHub Issues](https://github.com/intelligentlab-ai/labdesk/issues)**.
+All bugs, features, and questions are tracked in **[GitHub Issues](https://github.com/proacademycomtr/prodesk/issues)**.
 
 ### Before You Open One
 
@@ -616,7 +616,7 @@ Include all of the following, or triage will have to ask for it:
 
 ```markdown
 **Environment**
-- LabDesk version:        e.g. v1.0.0
+- ProDesk version:        e.g. v1.0.0
 - Component:              Teacher / Student / both
 - Windows version:        e.g. Windows 11 23H2 (x64)
 - Install method:         installer / from source
@@ -649,7 +649,7 @@ Redact student names, IP ranges, and the teacher token.
 What can't you do today? Describe the classroom situation, not the solution.
 
 **Proposed Solution**
-What you'd like LabDesk to do.
+What you'd like ProDesk to do.
 
 **Alternatives Considered**
 Workarounds you've tried.
@@ -696,7 +696,7 @@ Deployment help, "how do I…", and configuration questions belong in **Discussi
 
 **Do not report security vulnerabilities through public GitHub issues.**
 
-LabDesk can capture screens, inject input, and change system policy — a vulnerability here is high-impact, so please disclose it privately:
+ProDesk can capture screens, inject input, and change system policy — a vulnerability here is high-impact, so please disclose it privately:
 
 - Email **internal-comms@intelligentlab.ai** with `[SECURITY]` in the subject, or
 - Use GitHub's **[Private vulnerability reporting](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability)** on the repository.
@@ -705,7 +705,7 @@ Include: affected component and version, a description of the impact, reproducti
 
 ### Deployment Hardening
 
-- Keep `LABDESK_TEACHER_TOKEN` secret and rotate it if a teacher machine is lost or reimaged.
+- Keep `PRODESK_TEACHER_TOKEN` secret and rotate it if a teacher machine is lost or reimaged.
 - Run the lab on a dedicated VLAN where practical.
 - Never commit `.env` files.
 - Code-sign the installers before institutional rollout.
@@ -731,7 +731,7 @@ Copyright © 2026 IntelligentLab AI.
 |---|---|
 | **Maintainer** | IntelligentLab AI |
 | **Contact** | internal-comms@intelligentlab.ai |
-| **Bugs & features** | [GitHub Issues](https://github.com/intelligentlab-ai/labdesk/issues) |
+| **Bugs & features** | [GitHub Issues](https://github.com/proacademycomtr/prodesk/issues) |
 | **Security reports** | See [Security](#security) |
 
 ---
@@ -741,5 +741,5 @@ Copyright © 2026 IntelligentLab AI.
 Built on the work of the open-source community — in particular [Electron](https://www.electronjs.org/), [Socket.IO](https://socket.io/), [simple-peer](https://github.com/feross/simple-peer), [better-sqlite3](https://github.com/WiseLibs/better-sqlite3), [pdf.js](https://mozilla.github.io/pdf.js/), [FFmpeg](https://ffmpeg.org/), and [electron-builder](https://www.electron.build/).
 
 <div align="center">
-<sub>If LabDesk is useful in your lab, a ⭐ helps other institutions find it.</sub>
+<sub>If ProDesk is useful in your lab, a ⭐ helps other institutions find it.</sub>
 </div>

@@ -1,7 +1,7 @@
-// LabDesk Turkish localization dictionary.
+// ProDesk Turkish localization dictionary.
 // Plain strings (str) and innerHTML sentences (html) used by i18n.js.
 (function (root) {
-  root.LABDESK_TR = {
+  root.PRODESK_TR = {
   "str": {
     "Power Management": "Güç Yönetimi",
     "Power Actions": "Güç İşlemleri",
@@ -146,7 +146,7 @@
     "Bottom-right toast messages for recording, uploads, and similar events.": "Kayıt, yükleme ve benzeri olaylar için sağ altta açılan bildirimler.",
     "Broadcasting to everyone in the class.": "Sınıftaki herkese duyuru yapılıyor.",
     "Browse for folder": "Klasör seç",
-    "Built-in LabDesk server is running on this PC": "Yerleşik LabDesk sunucusu bu bilgisayarda çalışıyor",
+    "Built-in ProDesk server is running on this PC": "Yerleşik ProDesk sunucusu bu bilgisayarda çalışıyor",
     "Built-in server": "Yerleşik sunucu",
     "C. Dashboard & Live Monitoring": "C. Kontrol Paneli ve Canlı İzleme",
     "Cancel": "İptal",
@@ -238,7 +238,7 @@
     "H. Exam Mode (Locks & Timer)": "H. Sınav Modu (Kilitler ve Sayaç)",
     "HOURS": "SAAT",
     "Highlight": "İşaretle",
-    "How LabDesk works (in 20 seconds)": "LabDesk nasıl çalışır (20 saniyede)",
+    "How ProDesk works (in 20 seconds)": "ProDesk nasıl çalışır (20 saniyede)",
     "How often reports refresh while you stay on the Activity Reports page.": "Etkinlik Raporları sayfasında kaldığınız süre boyunca raporların yenilenme sıklığı.",
     "I. Chat": "I. Sohbet",
     "Incorrect password. Try again.": "Şifre yanlış. Yeniden deneyin.",
@@ -252,10 +252,10 @@
     "Keyboard": "Klavye",
     "L. Settings": "L. Ayarlar",
     "LATE": "GEÇ",
-    "LabDesk": "LabDesk",
-    "LabDesk Teacher": "LabDesk Öğretmen",
-    "LabDesk — Teacher Dashboard": "LabDesk — Öğretmen Paneli",
-    "LabDesk — User Guide": "LabDesk — Kullanım Kılavuzu",
+    "ProDesk": "ProDesk",
+    "ProDesk Teacher": "ProDesk Öğretmen",
+    "ProDesk — Teacher Dashboard": "ProDesk — Öğretmen Paneli",
+    "ProDesk — User Guide": "ProDesk — Kullanım Kılavuzu",
     "Leave Session": "Oturumdan Ayrıl",
     "Light": "Açık",
     "Live": "Canlı",
@@ -356,7 +356,7 @@
     "Remote Control": "Uzaktan Kontrol",
     "Requirements:": "Gereksinimler:",
     "Reset": "Sıfırla",
-    "Reset LabDesk preferences on this PC to defaults? Connection URL and teacher name will also reset.": "Bu bilgisayardaki LabDesk tercihleri varsayılana sıfırlansın mı? Bağlantı adresi ve öğretmen adı da sıfırlanır.",
+    "Reset ProDesk preferences on this PC to defaults? Connection URL and teacher name will also reset.": "Bu bilgisayardaki ProDesk tercihleri varsayılana sıfırlansın mı? Bağlantı adresi ve öğretmen adı da sıfırlanır.",
     "Reset to defaults": "Varsayılanlara dön",
     "Run as administrator:": "Yönetici olarak çalıştır:",
     "Running an exam:": "Sınav uygularken:",

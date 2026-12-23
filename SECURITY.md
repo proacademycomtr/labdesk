@@ -1,6 +1,6 @@
 # Security Policy
 
-LabDesk can capture screens, inject keyboard and mouse input, and change system-level policy on student machines. A vulnerability here is high-impact, and it lands in schools and exam halls. Please treat disclosure accordingly.
+ProDesk can capture screens, inject keyboard and mouse input, and change system-level policy on student machines. A vulnerability here is high-impact, and it lands in schools and exam halls. Please treat disclosure accordingly.
 
 ## Supported Versions
 
@@ -17,7 +17,7 @@ Only the latest release line receives security fixes. Upgrade before reporting i
 
 Use one of these private channels instead:
 
-1. **GitHub Private vulnerability reporting** — the [Security tab](https://github.com/intelligentlab-ai/labdesk/security/advisories/new) of this repository ([how it works](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability)). Preferred.
+1. **GitHub Private vulnerability reporting** — the [Security tab](https://github.com/proacademycomtr/prodesk/security/advisories/new) of this repository ([how it works](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability)). Preferred.
 2. **Email** — **internal-comms@intelligentlab.ai** with `[SECURITY]` in the subject line.
 
 ### What to Include
@@ -62,23 +62,23 @@ We'll keep you updated as the fix progresses. Please allow a reasonable window b
 - Physical attacks on unattended, unlocked machines
 - Missing code-signing on release binaries (a known gap — see the [roadmap](README.md#roadmap))
 - Social engineering of teachers or students
-- Denial of service by flooding the LAN, or general network-level attacks against infrastructure LabDesk doesn't control
-- Vulnerabilities in third-party dependencies with no exploitable path in LabDesk — report those upstream
+- Denial of service by flooding the LAN, or general network-level attacks against infrastructure ProDesk doesn't control
+- Vulnerabilities in third-party dependencies with no exploitable path in ProDesk — report those upstream
 - Findings from automated scanners with no demonstrated impact
 
 ## Deployment Hardening
 
-Recommendations for institutions running LabDesk:
+Recommendations for institutions running ProDesk:
 
-- **Protect the teacher token.** Keep `LABDESK_TEACHER_TOKEN` secret and rotate it if a teacher machine is lost, reimaged, or leaves the institution. Anyone holding it can control the lab.
+- **Protect the teacher token.** Keep `PRODESK_TEACHER_TOKEN` secret and rotate it if a teacher machine is lost, reimaged, or leaves the institution. Anyone holding it can control the lab.
 - **Use a dedicated VLAN** for lab machines where practical, and enable client isolation between students.
 - **Never commit `.env` files** or bake tokens into deployment images shared outside the institution.
 - **Code-sign the installers** with your institution's certificate before mass deployment.
-- **Keep student PCs patched** — LabDesk's lockdown assumes the underlying OS is not already compromised.
+- **Keep student PCs patched** — ProDesk's lockdown assumes the underlying OS is not already compromised.
 - **Restrict physical access** to the teacher machine; it is the single point of control for the room.
 - **Disclose monitoring to students.** Tell them what is captured and when. This is an ethical requirement and, in many jurisdictions, a legal one.
 - **Turn lockdown off after class.** Verify USB, Bluetooth, and application restrictions have released.
 
 ## A Note on Intended Use
 
-LabDesk is built for supervised, consent-based lab environments where the operator administers the machines and participants know monitoring is active. Reports that amount to "this tool can monitor people" describe the documented purpose, not a vulnerability. Reports that it can do so **covertly, without authorization, or beyond the operator's own machines** are exactly what we want to hear about.
+ProDesk is built for supervised, consent-based lab environments where the operator administers the machines and participants know monitoring is active. Reports that amount to "this tool can monitor people" describe the documented purpose, not a vulnerability. Reports that it can do so **covertly, without authorization, or beyond the operator's own machines** are exactly what we want to hear about.

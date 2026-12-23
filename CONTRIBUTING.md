@@ -1,6 +1,6 @@
-# Contributing to LabDesk
+# Contributing to ProDesk
 
-Thanks for taking the time to contribute. LabDesk is a self-hosted classroom management suite used in real exam halls, so changes here affect live teaching environments — this guide exists to keep that safe and predictable.
+Thanks for taking the time to contribute. ProDesk is a self-hosted classroom management suite used in real exam halls, so changes here affect live teaching environments — this guide exists to keep that safe and predictable.
 
 Everything below expands on the [Contributing section of the README](README.md#contributing).
 
@@ -36,8 +36,8 @@ You do not need to write code to help.
 
 | Type | Where to start |
 |---|---|
-| 🐛 Report a bug | [Open a bug report](https://github.com/intelligentlab-ai/labdesk/issues/new?template=bug_report.yml) |
-| ✨ Suggest a feature | [Open a feature request](https://github.com/intelligentlab-ai/labdesk/issues/new?template=feature_request.yml) |
+| 🐛 Report a bug | [Open a bug report](https://github.com/proacademycomtr/prodesk/issues/new?template=bug_report.yml) |
+| ✨ Suggest a feature | [Open a feature request](https://github.com/proacademycomtr/prodesk/issues/new?template=feature_request.yml) |
 | 📖 Improve docs | Edit the file and open a PR directly — no issue needed |
 | 🌍 Translate | Comment on the localization roadmap issue |
 | 🧑‍💻 Write code | Claim an issue labeled `good first issue` or `help wanted` |
@@ -50,7 +50,7 @@ Deployment reports from real labs are especially valuable — class size, networ
 
 ## Before You Start
 
-1. **Search [existing issues](https://github.com/intelligentlab-ai/labdesk/issues)** — open *and* closed — so you don't duplicate work.
+1. **Search [existing issues](https://github.com/proacademycomtr/prodesk/issues)** — open *and* closed — so you don't duplicate work.
 2. **Open an issue first** for anything larger than a small fix. Agreeing the approach before you write code avoids wasted effort on both sides.
 3. **Comment on the issue** to claim it, so two people don't build the same thing.
 4. **Don't open a PR for a security vulnerability** — follow [SECURITY.md](SECURITY.md) instead.
@@ -63,11 +63,11 @@ Deployment reports from real labs are especially valuable — class size, networ
 
 ```bash
 # 1. Fork the repo on GitHub, then clone your fork
-git clone https://github.com/<your-username>/labdesk.git
-cd labdesk
+git clone https://github.com/<your-username>/prodesk.git
+cd prodesk
 
 # 2. Add the upstream remote so you can stay in sync
-git remote add upstream https://github.com/intelligentlab-ai/labdesk.git
+git remote add upstream https://github.com/proacademycomtr/prodesk.git
 
 # 3. Install dependencies for both apps
 cd teacher-app && npm install && npx @electron/rebuild -f -w better-sqlite3 && cd ..
@@ -96,7 +96,7 @@ cd student-app && npm start
 ## Project Layout
 
 ```
-labdesk/
+prodesk/
 ├── teacher-app/     Electron app + embedded Express/Socket.IO server + SQLite
 ├── student-app/     Electron client — capture, lockdown enforcement, chat
 └── .github/         Issue templates, PR template
@@ -132,7 +132,7 @@ Examples:
 ```
 feat(teacher): add per-student bandwidth indicator to the grid
 fix(student): prevent tray icon duplication after watchdog restart
-docs(readme): document the LABDESK_TEACHER_TOKEN variable
+docs(readme): document the PRODESK_TEACHER_TOKEN variable
 perf(teacher): throttle thumbnail encoding above 30 students
 ```
 
@@ -220,7 +220,7 @@ Test with more than one student where the change affects the grid, broadcast, or
 
 ## Scope Boundaries
 
-LabDesk includes screen capture, remote input injection, and system-policy control. Those capabilities are legitimate in a **supervised, disclosed, consent-based lab** — and dangerous outside one. Contributions are held to that line:
+ProDesk includes screen capture, remote input injection, and system-policy control. Those capabilities are legitimate in a **supervised, disclosed, consent-based lab** — and dangerous outside one. Contributions are held to that line:
 
 **Will not be merged:**
 
@@ -244,7 +244,7 @@ If you're unsure which side of the line an idea falls on, open an issue and ask 
 
 ## Release Process
 
-Maintainers handle releases. LabDesk follows [Semantic Versioning](https://semver.org/):
+Maintainers handle releases. ProDesk follows [Semantic Versioning](https://semver.org/):
 
 - **MAJOR** — breaking change to the teacher↔student protocol (mixed versions in one lab will not work)
 - **MINOR** — backward-compatible features
@@ -260,9 +260,9 @@ Because teacher and student apps must speak the same protocol, **any change to s
 
 | Need | Where |
 |---|---|
-| Deployment or "how do I…" questions | [Discussions](https://github.com/intelligentlab-ai/labdesk/discussions) |
-| Bugs and feature proposals | [Issues](https://github.com/intelligentlab-ai/labdesk/issues) |
+| Deployment or "how do I…" questions | [Discussions](https://github.com/proacademycomtr/prodesk/discussions) |
+| Bugs and feature proposals | [Issues](https://github.com/proacademycomtr/prodesk/issues) |
 | Security vulnerabilities | [SECURITY.md](SECURITY.md) — **not** a public issue |
 | Anything else | internal-comms@intelligentlab.ai |
 
-Thanks for contributing to LabDesk. 🖥️
+Thanks for contributing to ProDesk. 🖥️

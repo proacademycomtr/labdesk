@@ -13,14 +13,14 @@ let baseUrl = DEFAULT_URL;
 let token = '';
 
 function printHelp() {
-    console.log(`LabDesk CLI ${VERSION}
+    console.log(`ProDesk CLI ${VERSION}
 
 Usage:
-  labdesk [--server URL] [--token TOKEN] <command> [options]
+  prodesk [--server URL] [--token TOKEN] <command> [options]
 
 Global options:
-  --server <url>     Server URL (default: $LABDESK_URL or ${DEFAULT_URL})
-  --token <token>    Teacher token (default: $LABDESK_TOKEN, $LABDESK_TOKEN_FILE or the Teacher app token file)
+  --server <url>     Server URL (default: $PRODESK_URL or ${DEFAULT_URL})
+  --token <token>    Teacher token (default: $PRODESK_TOKEN, $PRODESK_TOKEN_FILE or the Teacher app token file)
   --json             Print raw JSON (status, students, shared list, announce, power, wake)
   -h, --help         Show this help
 
@@ -46,7 +46,7 @@ Commands:
       --description <text> File description
   shared download <id> [-o <file>]             Download a shared file
   shared delete <id>                           Delete a shared file
-  service install [options]                    Install and start the LabDesk server as an OS service
+  service install [options]                    Install and start the ProDesk server as an OS service
       --port <port>        Server port (default: 3001)
       --data-dir <path>    Server data folder (default: OS app-data folder)
       --token <token>      Teacher token (default: reuse existing or generate)
@@ -115,11 +115,11 @@ function readTokenFile(filePath) {
 
 function findToken() {
     const candidates = [];
-    if (process.env.LABDESK_TOKEN_FILE) {
-        candidates.push(process.env.LABDESK_TOKEN_FILE);
+    if (process.env.PRODESK_TOKEN_FILE) {
+        candidates.push(process.env.PRODESK_TOKEN_FILE);
     }
-    if (process.env.LABDESK_DATA_DIR) {
-        candidates.push(path.join(process.env.LABDESK_DATA_DIR, 'teacher-token.txt'));
+    if (process.env.PRODESK_DATA_DIR) {
+        candidates.push(path.join(process.env.PRODESK_DATA_DIR, 'teacher-token.txt'));
     }
 
     const home = os.homedir();
@@ -132,10 +132,10 @@ function findToken() {
         baseDirs = [process.env.XDG_CONFIG_HOME || path.join(home, '.config')];
     }
     baseDirs.forEach((base) => {
-        ['LabDesk Teacher', 'teacher-app', 'labdesk'].forEach((appName) => {
-            candidates.push(path.join(base, appName, 'labdesk-server-data', 'teacher-token.txt'));
+        ['ProDesk Teacher', 'teacher-app', 'prodesk'].forEach((appName) => {
+            candidates.push(path.join(base, appName, 'prodesk-server-data', 'teacher-token.txt'));
         });
-        candidates.push(path.join(base, 'labdesk-server-data', 'teacher-token.txt'));
+        candidates.push(path.join(base, 'prodesk-server-data', 'teacher-token.txt'));
     });
 
     for (const candidate of candidates) {
@@ -162,7 +162,7 @@ async function apiRequest(method, apiPath, options) {
     const opts = options || {};
     const headers = Object.assign({ Accept: 'application/json' }, opts.headers || {});
     if (token) {
-        headers['X-LabDesk-Token'] = token;
+        headers['X-ProDesk-Token'] = token;
     }
     let body = opts.body;
     if (opts.json !== undefined) {
@@ -174,7 +174,7 @@ async function apiRequest(method, apiPath, options) {
     try {
         response = await fetch(baseUrl + apiPath, { method, headers, body });
     } catch (error) {
-        throw new Error(`Cannot reach LabDesk server at ${baseUrl}: ${error.message}`);
+        throw new Error(`Cannot reach ProDesk server at ${baseUrl}: ${error.message}`);
     }
 
     const text = await response.text();
@@ -244,14 +244,14 @@ function printSharedFiles(files) {
 async function downloadShared(id, output) {
     const headers = {};
     if (token) {
-        headers['X-LabDesk-Token'] = token;
+        headers['X-ProDesk-Token'] = token;
     }
 
     let response;
     try {
         response = await fetch(`${baseUrl}/api/shared-files/${encodeURIComponent(id)}/download`, { headers });
     } catch (error) {
-        throw new Error(`Cannot reach LabDesk server at ${baseUrl}: ${error.message}`);
+        throw new Error(`Cannot reach ProDesk server at ${baseUrl}: ${error.message}`);
     }
 
     if (!response.ok) {
@@ -295,14 +295,14 @@ async function uploadShared(file, flags) {
 
     const headers = {};
     if (token) {
-        headers['X-LabDesk-Token'] = token;
+        headers['X-ProDesk-Token'] = token;
     }
 
     let response;
     try {
         response = await fetch(`${baseUrl}/api/shared-files`, { method: 'POST', headers, body: form });
     } catch (error) {
-        throw new Error(`Cannot reach LabDesk server at ${baseUrl}: ${error.message}`);
+        throw new Error(`Cannot reach ProDesk server at ${baseUrl}: ${error.message}`);
     }
 
     const data = await response.json().catch(() => null);
@@ -314,8 +314,8 @@ async function uploadShared(file, flags) {
 
 async function main() {
     const { positional, flags } = parseArgs(process.argv.slice(2));
-    baseUrl = String(flags.server || process.env.LABDESK_URL || DEFAULT_URL).replace(/\/+$/, '');
-    token = String(flags.token || process.env.LABDESK_TOKEN || findToken() || '').trim();
+    baseUrl = String(flags.server || process.env.PRODESK_URL || DEFAULT_URL).replace(/\/+$/, '');
+    token = String(flags.token || process.env.PRODESK_TOKEN || findToken() || '').trim();
 
     if (flags.help || positional.length === 0) {
         printHelp();
@@ -349,7 +349,7 @@ async function main() {
     if (command === 'announce') {
         const message = rest.join(' ').trim();
         if (!message) {
-            throw new Error('Usage: labdesk announce <message> [--title text] [--duration sec] [--all|--students ids]');
+            throw new Error('Usage: prodesk announce <message> [--title text] [--duration sec] [--all|--students ids]');
         }
         const data = await apiRequest('POST', '/api/v1/announcements', {
             json: {
@@ -368,7 +368,7 @@ async function main() {
     if (command === 'power') {
         const action = String(rest[0] || '').toLowerCase();
         if (!['shutdown', 'restart', 'logoff'].includes(action)) {
-            throw new Error('Usage: labdesk power <shutdown|restart|logoff> [--all|--students ids] [--delay sec]');
+            throw new Error('Usage: prodesk power <shutdown|restart|logoff> [--all|--students ids] [--delay sec]');
         }
         const data = await apiRequest('POST', '/api/v1/power', {
             json: {
@@ -412,7 +412,7 @@ async function main() {
         if (sub === 'upload') {
             const file = rest[1];
             if (!file) {
-                throw new Error('Usage: labdesk shared upload <file> [--title text] [--description text]');
+                throw new Error('Usage: prodesk shared upload <file> [--title text] [--description text]');
             }
             await uploadShared(file, flags);
             return;
@@ -420,7 +420,7 @@ async function main() {
         if (sub === 'download') {
             const id = rest[1];
             if (!id) {
-                throw new Error('Usage: labdesk shared download <id> [-o file]');
+                throw new Error('Usage: prodesk shared download <id> [-o file]');
             }
             await downloadShared(id, flags.output);
             return;
@@ -428,13 +428,13 @@ async function main() {
         if (sub === 'delete') {
             const id = rest[1];
             if (!id) {
-                throw new Error('Usage: labdesk shared delete <id>');
+                throw new Error('Usage: prodesk shared delete <id>');
             }
             await apiRequest('DELETE', `/api/shared-files/${encodeURIComponent(id)}`);
             console.log(`Deleted shared file ${id}.`);
             return;
         }
-        throw new Error('Usage: labdesk shared <list|upload|download|delete> ...');
+        throw new Error('Usage: prodesk shared <list|upload|download|delete> ...');
     }
 
     if (command === 'service') {
@@ -442,7 +442,7 @@ async function main() {
         return;
     }
 
-    throw new Error(`Unknown command: ${command}. Run "labdesk help".`);
+    throw new Error(`Unknown command: ${command}. Run "prodesk help".`);
 }
 
 main().catch((error) => {

@@ -1,6 +1,6 @@
-# LabDesk Student for Android
+# ProDesk Student for Android
 
-Android classroom client for the LabDesk teacher server. It uses the existing Socket.IO
+Android classroom client for the ProDesk teacher server. It uses the existing Socket.IO
 protocol and the REST endpoints of `teacher-app/server` (`/api/shared-files`,
 `/api/assignments`).
 
@@ -20,7 +20,7 @@ protocol and the REST endpoints of `teacher-app/server` (`/api/shared-files`,
   The app acknowledges power requests as unsupported and shows a notice in the UI.
 - Screen sharing starts only after the user approves Android's capture prompt. Android 14+
   shows that prompt on every start.
-- Cleartext HTTP is enabled because LabDesk servers run on the local network.
+- Cleartext HTTP is enabled because ProDesk servers run on the local network.
 
 ## Build
 
@@ -41,7 +41,7 @@ Privacy policy: [PRIVACY.md](PRIVACY.md).
 
 ## Project layout
 
-- `app/src/main/java/com/labdesk/student/StudentConnection.java` — Socket.IO connection,
+- `app/src/main/java/com/prodesk/student/StudentConnection.java` — Socket.IO connection,
   registration (`platform: android`) and event cache.
 - `MainActivity.java` — login and connection.
 - `DashboardActivity.java` — chat, shared files, assignments, device tab, announcements,

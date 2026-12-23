@@ -1,10 +1,10 @@
 {
     "name": "student-app",
     "version": "1.0.0",
-    "description": "Student Desktop Application for Lab Management (LabDesk Student)",
-    "homepage": "https://proacademycomtr.github.io/labdesk/",
+    "description": "Student Desktop Application for Lab Management (ProDesk Student)",
+    "homepage": "https://proacademycomtr.github.io/prodesk/",
     "main": "main.js",
-    "author": "LabDesk",
+    "author": "ProDesk",
     "license": "ISC",
     "scripts": {
         "start": "npx electron .",
@@ -39,19 +39,19 @@
         "signal-exit": "^4.1.0"
     },
     "build": {
-        "appId": "com.labdesk.student",
+        "appId": "com.prodesk.student",
         "npmRebuild": false,
     "protocols": [
       {
-        "name": "LabDesk Setup",
+        "name": "ProDesk Setup",
         "schemes": [
-          "labdesk"
+          "prodesk"
         ]
       }
     ],
-        "productName": "LabDesk Student",
-        "executableName": "LabDeskStudent",
-        "copyright": "Copyright © LabDesk",
+        "productName": "ProDesk Student",
+        "executableName": "ProDeskStudent",
+        "copyright": "Copyright © ProDesk",
         "forceCodeSigning": false,
         "directories": {
             "output": "dist",
@@ -97,12 +97,12 @@
             "allowElevation": true,
             "createDesktopShortcut": true,
             "createStartMenuShortcut": true,
-            "shortcutName": "LabDesk Student",
-            "artifactName": "LabDesk-Student-Setup-${version}.${ext}",
+            "shortcutName": "ProDesk Student",
+            "artifactName": "ProDesk-Student-Setup-${version}.${ext}",
             "include": "build/installer.nsh"
         },
         "portable": {
-            "artifactName": "LabDesk-Student-${version}-portable.${ext}"
+            "artifactName": "ProDesk-Student-${version}-portable.${ext}"
         },
         "mac": {
             "category": "public.app-category.education",
@@ -123,19 +123,19 @@
                     ]
                 }
             ],
-            "artifactName": "LabDesk-Student-${version}-mac-${arch}.${ext}",
+            "artifactName": "ProDesk-Student-${version}-mac-${arch}.${ext}",
             "hardenedRuntime": false,
             "gatekeeperAssess": false,
             "extendInfo": {
-                "NSCameraUsageDescription": "LabDesk uses the camera for video lessons and monitoring.",
-                "NSMicrophoneUsageDescription": "LabDesk uses the microphone for voice chat and lessons.",
-                "NSAppleEventsUsageDescription": "LabDesk needs automation access to manage apps on this Mac."
+                "NSCameraUsageDescription": "ProDesk uses the camera for video lessons and monitoring.",
+                "NSMicrophoneUsageDescription": "ProDesk uses the microphone for voice chat and lessons.",
+                "NSAppleEventsUsageDescription": "ProDesk needs automation access to manage apps on this Mac."
             }
         },
         "linux": {
             "category": "Education",
       "icon": "build/icon.png",
-            "maintainer": "LabDesk <info@labdesk.local>",
+            "maintainer": "ProDesk <info@prodesk.local>",
             "target": [
                 {
                     "target": "AppImage",
@@ -151,7 +151,7 @@
                     ]
                 }
             ],
-            "artifactName": "LabDesk-Student-${version}-linux-${arch}.${ext}"
+            "artifactName": "ProDesk-Student-${version}-linux-${arch}.${ext}"
         }
     }
 }

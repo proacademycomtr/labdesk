@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to LabDesk are documented in this file.
+All notable changes to ProDesk are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Download website in `docs/` (Turkish and English) with platform downloads for Windows, macOS and Linux, Google Play and App Store ("coming soon") entries, a teacher-IP student page generator, and QR codes
 - GitHub Actions workflow `.github/workflows/release.yml` that builds desktop installers for Windows, macOS and Linux and publishes fixed-name assets to GitHub Releases
-- `labdesk://setup?server=...` protocol link in LabDesk Student: setup links save the teacher server address and auto-connect without typing an IP
+- `prodesk://setup?server=...` protocol link in ProDesk Student: setup links save the teacher server address and auto-connect without typing an IP
 - Student app installer script (`student-app/build/installer.nsh`), app icons for the desktop builds, and `protocols` registration in electron-builder
 - Contribution guidelines, code of conduct, security policy, and GitHub issue/PR templates
 - Android student client (`android/`): Socket.IO connection, announcements, chat, shared folder download/upload, assignment submission, opt-in MediaProjection screen sharing, teacher screen view, freeze/input-lock overlay, exam banner and timer
@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Rewrote `README.md` to the Standard Readme structure
+- Renamed the project to **ProDesk**: all apps, website, installers, release assets, Android package, and setup protocol (`prodesk://`) use the new name
 
 <!--
 Add entries here as you merge. Use these categories, in this order:
@@ -81,5 +82,5 @@ First public release. Windows x64 installers for the Teacher and Student apps.
 - `better-sqlite3` must be rebuilt against Electron when running from source (see [Troubleshooting](README.md#troubleshooting))
 - No automated test suite
 
-[Unreleased]: https://github.com/intelligentlab-ai/labdesk/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/intelligentlab-ai/labdesk/releases/tag/v1.0.0
+[Unreleased]: https://github.com/proacademycomtr/prodesk/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/proacademycomtr/prodesk/releases/tag/v1.0.0

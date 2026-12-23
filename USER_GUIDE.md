@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🖥️ LabDesk — User Guide
+# 🖥️ ProDesk — User Guide
 
 **A complete A–Z guide to the Teacher app and the Student app, with every feature explained.**
 
@@ -10,7 +10,7 @@
 
 ---
 
-## How LabDesk works (in 20 seconds)
+## How ProDesk works (in 20 seconds)
 
 The **Teacher app** runs a built-in server on the teacher's PC. Every **Student app** on the
 same Wi-Fi / LAN connects to the teacher's IP address. Once connected, the teacher can watch
@@ -202,7 +202,7 @@ Built for shared lab PCs used by **multiple teachers**.
 # 🎓 Part 2 — Student App
 
 > Your teacher monitors and manages this session from their PC. A quick guide to using the
-> LabDesk Student app.
+> ProDesk Student app.
 
 ## 1. Joining a session
 
@@ -245,5 +245,5 @@ Built for shared lab PCs used by **multiple teachers**.
 ---
 
 <div align="center">
-<sub>LabDesk · Windows-first classroom control · Self-hosted over your local network</sub>
+<sub>ProDesk · Windows-first classroom control · Self-hosted over your local network</sub>
 </div>

@@ -8,7 +8,7 @@
         "teacher": "cd teacher-app && npm start",
         "student": "cd student-app && npm start",
         "install-all": "npm install && cd server && npm install && cd ../teacher-app && npm install && cd ../student-app && npm install",
-        "cli": "node cli/labdesk.js"
+        "cli": "node cli/prodesk.js"
     },
     "keywords": [
         "electron",
@@ -28,6 +28,6 @@
         "vite-plugin-electron": "^0.29.0"
     },
     "bin": {
-        "labdesk": "./cli/labdesk.js"
+        "prodesk": "./cli/prodesk.js"
     }
 }

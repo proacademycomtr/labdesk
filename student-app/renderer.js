@@ -86,7 +86,7 @@ async function clearAllExamPolicies() {
 const APP_LOCKDOWN_ESSENTIALS = new Set([
     'explorer', 'searchhost', 'searchapp', 'startmenuexperiencehost',
     'shellexperiencehost', 'textinputhost', 'dwm', 'applicationframehost',
-    'lockapp', 'labdeskstudent', 'electron'
+    'lockapp', 'prodeskstudent', 'electron'
 ]);
 // HARD safety net: these critical Windows shell/system processes must NEVER be
 // killed by App Lockdown — killing explorer/dwm/etc. blanks the whole screen.
@@ -98,7 +98,7 @@ const APP_LOCKDOWN_NEVER_KILL = new Set([
     'services', 'lsass', 'svchost', 'fontdrvhost', 'ctfmon', 'searchhost',
     'searchapp', 'searchui', 'startmenuexperiencehost', 'shellexperiencehost',
     'textinputhost', 'applicationframehost', 'lockapp', 'systemsettings',
-    'runtimebroker', 'dllhost', 'smartscreen', 'labdeskstudent', 'electron'
+    'runtimebroker', 'dllhost', 'smartscreen', 'prodeskstudent', 'electron'
 ]);
 const examAppLockdown = { active: false, allowed: new Set() };
 let appLockdownTimer = null;
@@ -509,7 +509,7 @@ const PAGE_META = {
     'materials': { title: 'Session Materials', sub: 'Files shared by your teacher' },
     'shared-folder': { title: 'Shared Folder', sub: 'Share files with your teacher and classmates' },
     'assignment': { title: 'Assignments', sub: 'View and submit your assignments' },
-    'guide': { title: 'User Guide', sub: 'How to use the LabDesk Student app' }
+    'guide': { title: 'User Guide', sub: 'How to use the ProDesk Student app' }
 };
 
 function switchStudentPage(pageId) {
@@ -1551,7 +1551,7 @@ async function loadStartupPrefsIntoUI() {
 
     if (startupPrefsHint && payload && payload.launch && !payload.launch.packaged) {
         startupPrefsHint.textContent =
-            '“Start with Windows” works best with the installed LabDesk Student .exe (not `npm start` dev mode).';
+            '“Start with Windows” works best with the installed ProDesk Student .exe (not `npm start` dev mode).';
     }
 
     return payload || { prefs, launch: null };
@@ -1610,7 +1610,7 @@ function setupStartupPreferenceHandlers() {
 }
 
 // ===================================================
-// SETUP LINK (labdesk://setup?server=...)
+// SETUP LINK (prodesk://setup?server=...)
 // The teacher's web page builds this link. Apply the server address and keep it
 // saved so the student never types an IP.
 // ===================================================
@@ -3029,7 +3029,7 @@ function appendStudentChatMessage(message, options = {}) {
         // Native Windows toast (bottom-right) — shows even when app is in tray.
         try {
             ipcRenderer.invoke('show-chat-notification', {
-                title: `${sender} (LabDesk)`,
+                title: `${sender} (ProDesk)`,
                 body: preview.slice(0, 200)
             });
         } catch (_) { /* ignore */ }
@@ -3487,7 +3487,7 @@ function normalizeApplicationName(name) {
         outlook: 'Microsoft Outlook',
         notepad: 'Notepad',
         calc: 'Calculator',
-        labdesk: 'LabDesk',
+        prodesk: 'ProDesk',
         powershell: 'PowerShell',
         pwsh: 'PowerShell'
     };
@@ -3590,7 +3590,7 @@ function isInternalStudentClientWindow(activeWindowInfo) {
         .join(' ')
         .toLowerCase();
 
-    return candidateText.includes('labdesk') || candidateText.includes('student client');
+    return candidateText.includes('prodesk') || candidateText.includes('student client');
 }
 
 // Listen for keyboard activity
@@ -4267,7 +4267,7 @@ function getPowerActionTitle(action) {
         logoff: 'Log Off'
     };
     const label = labels[action] || action;
-    return window.LABDESK_t ? window.LABDESK_t(label) : label;
+    return window.PRODESK_t ? window.PRODESK_t(label) : label;
 }
 
 function hidePowerOverlay() {

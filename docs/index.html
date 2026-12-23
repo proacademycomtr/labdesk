@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="LabDesk — kendi ağınızda çalışan sınıf yönetimi. Öğretmen ve öğrenci uygulamalarını Windows, macOS, Linux ve mobil için indirin.">
-  <title>LabDesk — Sınıf Yönetimi</title>
+  <meta name="description" content="ProDesk — kendi ağınızda çalışan sınıf yönetimi. Öğretmen ve öğrenci uygulamalarını Windows, macOS, Linux ve mobil için indirin.">
+  <title>ProDesk — Sınıf Yönetimi</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="index" data-title-key="site_title_home">
@@ -12,13 +12,13 @@
     <div class="container header-inner">
       <a class="brand" href="./">
         <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4f8ff7"/><rect x="7" y="8" width="18" height="12" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 24h8M16 20v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
-        <span>LabDesk</span>
+        <span>ProDesk</span>
       </a>
       <nav class="site-nav" aria-label="Ana menü">
         <a href="#download" data-i18n="nav_download">İndir</a>
         <a href="#student-page" data-i18n="nav_student_page">Öğrenci Sayfası</a>
         <a href="#help" data-i18n="nav_help">Nasıl Çalışır?</a>
-        <a href="https://github.com/proacademycomtr/labdesk" target="_blank" rel="noopener" data-i18n="nav_github">GitHub</a>
+        <a href="https://github.com/proacademycomtr/prodesk" target="_blank" rel="noopener" data-i18n="nav_github">GitHub</a>
       </nav>
       <div class="header-spacer"></div>
       <div class="lang-switch" role="group" aria-label="Language">
@@ -43,7 +43,7 @@
         <div class="mock" aria-hidden="true">
           <div class="mock-bar">
             <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-            <span class="mock-title">LabDesk Teacher</span>
+            <span class="mock-title">ProDesk Teacher</span>
           </div>
           <div class="mock-grid">
             <div class="tile"><span class="tile-dot"></span></div>
@@ -61,12 +61,12 @@
       <section>
         <div class="section-head">
           <h2 data-i18n="downloads_title">İndir</h2>
-          <p data-i18n="downloads_lead">Önce öğretmen bilgisayarına LabDesk Teacher kurun. Öğrenci bilgisayarlarına LabDesk Student kurulur.</p>
+          <p data-i18n="downloads_lead">Önce öğretmen bilgisayarına ProDesk Teacher kurun. Öğrenci bilgisayarlarına ProDesk Student kurulur.</p>
         </div>
         <div class="cards">
           <article class="card dl-card teacher">
             <div class="dl-head">
-              <h3 data-i18n="role_teacher">LabDesk Teacher</h3>
+              <h3 data-i18n="role_teacher">ProDesk Teacher</h3>
               <span class="role-pill" data-i18n="role_teacher_pill">ÖĞRETMEN</span>
             </div>
             <p class="dl-desc" data-i18n="teacher_card_desc">Öğretmen bilgisayarı. Sunucuyu da kendi içinde çalıştırır.</p>
@@ -106,7 +106,7 @@
 
           <article class="card dl-card student">
             <div class="dl-head">
-              <h3 data-i18n="role_student">LabDesk Student</h3>
+              <h3 data-i18n="role_student">ProDesk Student</h3>
               <span class="role-pill" data-i18n="role_student_pill">ÖĞRENCİ</span>
             </div>
             <p class="dl-desc" data-i18n="student_card_desc">Öğrenci bilgisayarı. Kurduktan sonra öğretmenin oluşturduğu bağlantıyla otomatik bağlanır.</p>
@@ -186,7 +186,7 @@
               <input id="teacherIp" name="teacherIp" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="192.168.1.20" data-i18n-ph="generator_ph">
               <button class="btn btn-primary" type="submit" data-i18n="generator_btn">Öğrenci Sayfası Oluştur</button>
             </div>
-            <p class="hint" data-i18n="generator_hint">Örnek: 192.168.1.20 — port yazmazsanız 3001 kullanılır. IP adresini LabDesk Teacher penceresinde veya bilgisayarın ağ ayarlarında bulabilirsiniz.</p>
+            <p class="hint" data-i18n="generator_hint">Örnek: 192.168.1.20 — port yazmazsanız 3001 kullanılır. IP adresini ProDesk Teacher penceresinde veya bilgisayarın ağ ayarlarında bulabilirsiniz.</p>
             <p class="error" id="ipError" role="alert" hidden></p>
           </form>
 
@@ -234,7 +234,7 @@
           <div class="card">
             <h3 data-i18n="help_teacher_title">Öğretmen için</h3>
             <ol class="steps">
-              <li><strong data-i18n="help_t_1_t">LabDesk Teacher'ı kurun</strong><span data-i18n="help_t_1_d">Öğretmen bilgisayarına indirin ve çalıştırın. Sunucu otomatik başlar.</span></li>
+              <li><strong data-i18n="help_t_1_t">ProDesk Teacher'ı kurun</strong><span data-i18n="help_t_1_d">Öğretmen bilgisayarına indirin ve çalıştırın. Sunucu otomatik başlar.</span></li>
               <li><strong data-i18n="help_t_2_t">IP adresinizi öğrenin</strong><span data-i18n="help_t_2_d">Windows'ta "ipconfig", macOS'ta "ipconfig getifaddr en0", Linux'ta "hostname -I" komutunu kullanabilirsiniz.</span></li>
               <li><strong data-i18n="help_t_3_t">Öğrenci sayfasını oluşturun</strong><span data-i18n="help_t_3_d">IP adresini yukarıdaki alana yazın, bağlantıyı veya QR kodu öğrencilerle paylaşın.</span></li>
             </ol>
@@ -242,8 +242,8 @@
           <div class="card">
             <h3 data-i18n="help_student_title">Öğrenci için</h3>
             <ol class="steps">
-              <li><strong data-i18n="help_s_1_t">LabDesk Student'ı kurun</strong><span data-i18n="help_s_1_d">Öğrenci sayfasındaki indirme düğmesini kullanın. Windows, macOS veya Linux sürümünü seçin.</span></li>
-              <li><strong data-i18n="help_s_2_t">"Uygulamayı Aç ve Bağlan"a basın</strong><span data-i18n="help_s_2_d">Öğretmeninizin oluşturduğu sayfadaki büyük düğme LabDesk'i açar ve sunucu adresini kaydeder.</span></li>
+              <li><strong data-i18n="help_s_1_t">ProDesk Student'ı kurun</strong><span data-i18n="help_s_1_d">Öğrenci sayfasındaki indirme düğmesini kullanın. Windows, macOS veya Linux sürümünü seçin.</span></li>
+              <li><strong data-i18n="help_s_2_t">"Uygulamayı Aç ve Bağlan"a basın</strong><span data-i18n="help_s_2_d">Öğretmeninizin oluşturduğu sayfadaki büyük düğme ProDesk'i açar ve sunucu adresini kaydeder.</span></li>
               <li><strong data-i18n="help_s_3_t">Hazırsınız</strong><span data-i18n="help_s_3_d">Uygulama otomatik bağlanır. Bir sonraki açılışta IP adresi tekrar sorulmaz.</span></li>
             </ol>
           </div>
@@ -262,11 +262,11 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span data-i18n="footer_note">LabDesk — okulunuzun kendi ağında çalışır, verileriniz sizde kalır.</span>
+      <span data-i18n="footer_note">ProDesk — okulunuzun kendi ağında çalışır, verileriniz sizde kalır.</span>
       <div class="footer-links">
-        <a href="https://github.com/proacademycomtr/labdesk" target="_blank" rel="noopener" data-i18n="footer_github">GitHub deposu</a>
-        <a href="https://github.com/proacademycomtr/labdesk/releases" target="_blank" rel="noopener" data-i18n="footer_releases">Sürümler</a>
-        <a href="https://github.com/proacademycomtr/labdesk/blob/main/android/PRIVACY.md" target="_blank" rel="noopener" data-i18n="footer_privacy">Gizlilik Politikası</a>
+        <a href="https://github.com/proacademycomtr/prodesk" target="_blank" rel="noopener" data-i18n="footer_github">GitHub deposu</a>
+        <a href="https://github.com/proacademycomtr/prodesk/releases" target="_blank" rel="noopener" data-i18n="footer_releases">Sürümler</a>
+        <a href="https://github.com/proacademycomtr/prodesk/blob/main/android/PRIVACY.md" target="_blank" rel="noopener" data-i18n="footer_privacy">Gizlilik Politikası</a>
       </div>
     </div>
   </footer>

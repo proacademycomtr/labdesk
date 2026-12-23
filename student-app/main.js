@@ -17,7 +17,7 @@ app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
 // THE key one for Windows: Chromium's native occlusion detection suspends the
 // renderer when the window is minimized/occluded. Disabling it keeps the renderer
-// (screen capture + remote control) fully alive when the LabDesk window is minimized.
+// (screen capture + remote control) fully alive when the ProDesk window is minimized.
 app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 
 let mainWindow;
@@ -49,15 +49,15 @@ let examDeviceLockState = {
 
 const browserPolicy = require('./browser-policy');
 
-const EXAM_INTERNET_LOCK_RULE_PREFIX = 'LabDesk Exam Lock';
-const EXAM_DEVICE_LOCK_STATE_FILE = path.join(os.tmpdir(), 'labdesk-exam-device-lock-state.json');
+const EXAM_INTERNET_LOCK_RULE_PREFIX = 'ProDesk Exam Lock';
+const EXAM_DEVICE_LOCK_STATE_FILE = path.join(os.tmpdir(), 'prodesk-exam-device-lock-state.json');
 // Persisted marker: written whenever we make a machine-wide change (system proxy,
 // firewall outbound block). Its presence tells us the PC may be left locked, so the
 // next launch (and the watchdog / uninstaller) can restore it. Kept in a stable,
 // machine-wide location (not per-user temp) so it survives reboots and user switches.
 const EXAM_SYSTEM_LOCK_MARKER = path.join(
     process.env.ProgramData || process.env.ALLUSERSPROFILE || os.tmpdir(),
-    'LabDesk',
+    'ProDesk',
     'exam-system-lock.json'
 );
 
@@ -91,9 +91,9 @@ const QUIT_PASSWORD = 'labadmin';
 // A small detached helper process relaunches the student app if it is killed
 // (e.g. via Task Manager). The app, in turn, respawns the watchdog if that is
 // killed (buddy system). Files live in temp so both sides can find them.
-const WATCHDOG_HEARTBEAT_FILE = path.join(os.tmpdir(), 'labdesk-student-heartbeat.json');
-const WATCHDOG_LOCK_FILE = path.join(os.tmpdir(), 'labdesk-student-watchdog.lock');
-const WATCHDOG_SCRIPT_FILE = path.join(os.tmpdir(), 'labdesk-student-watchdog.js');
+const WATCHDOG_HEARTBEAT_FILE = path.join(os.tmpdir(), 'prodesk-student-heartbeat.json');
+const WATCHDOG_LOCK_FILE = path.join(os.tmpdir(), 'prodesk-student-watchdog.lock');
+const WATCHDOG_SCRIPT_FILE = path.join(os.tmpdir(), 'prodesk-student-watchdog.js');
 let watchdogHeartbeatInterval = null;
 let watchdogStarted = false;
 
@@ -153,13 +153,13 @@ function saveStudentPrefs(nextPrefs) {
 function logAutoStart(msg) {
     try {
         const os = require('os');
-        fs.appendFileSync(path.join(os.tmpdir(), 'labdesk-autostart.log'), `[${new Date().toISOString()}] ${msg}\n`);
+        fs.appendFileSync(path.join(os.tmpdir(), 'prodesk-autostart.log'), `[${new Date().toISOString()}] ${msg}\n`);
     } catch (_) { /* ignore */ }
 }
 
 function setWindowsAutoStartTask(enable, startHidden) {
     const { execFileSync } = require('child_process');
-    const taskName = 'LabDeskStudentAutoStart';
+    const taskName = 'ProDeskStudentAutoStart';
     const exe = process.execPath;
 
     // In dev (electron.exe) the original app-path argument (e.g. ".") MUST be kept,
@@ -235,7 +235,7 @@ function registerSafetyResetTask() {
     }
     try {
         const { execFileSync } = require('child_process');
-        const taskName = 'LabDeskStudentSafetyReset';  // SYSTEM: re-allows outbound + clears exam rules/hosts
+        const taskName = 'ProDeskStudentSafetyReset';  // SYSTEM: re-allows outbound + clears exam rules/hosts
         const psArgs = `-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${script}"`;
         const argLiteral = psArgs.replace(/'/g, "''");
         const ps = [
@@ -299,7 +299,7 @@ function applyLoginItemSettingsFromPrefs(prefs) {
 
 function setLinuxAutoStartEntry(enabled, startHidden) {
     const autostartDir = path.join(os.homedir(), '.config', 'autostart');
-    const desktopFile = path.join(autostartDir, 'labdesk-student.desktop');
+    const desktopFile = path.join(autostartDir, 'prodesk-student.desktop');
     try {
         if (!enabled) {
             if (fs.existsSync(desktopFile)) fs.rmSync(desktopFile, { force: true });
@@ -311,7 +311,7 @@ function setLinuxAutoStartEntry(enabled, startHidden) {
         const content = [
             '[Desktop Entry]',
             'Type=Application',
-            'Name=LabDesk Student',
+            'Name=ProDesk Student',
             `Exec=${execLine}`,
             'Terminal=false',
             'X-GNOME-Autostart-enabled=true',
@@ -344,7 +344,7 @@ function resolveLaunchInBackground() {
     return Boolean(studentPrefs.startAtLogin && studentPrefs.startInBackground);
 }
 
-const LABDESK_PROTOCOL = 'labdesk';
+const PRODESK_PROTOCOL = 'prodesk';
 
 function getPendingSetupFilePath() {
     return path.join(app.getPath('userData'), 'pending-setup.json');
@@ -386,12 +386,12 @@ function handleSetupProtocolUrl(rawUrl) {
     return true;
 }
 
-function registerLabDeskProtocol() {
+function registerProDeskProtocol() {
     try {
         if (process.defaultApp && process.argv.length >= 2) {
-            app.setAsDefaultProtocolClient(LABDESK_PROTOCOL, process.execPath, [path.resolve(process.argv[1])]);
+            app.setAsDefaultProtocolClient(PRODESK_PROTOCOL, process.execPath, [path.resolve(process.argv[1])]);
         } else {
-            app.setAsDefaultProtocolClient(LABDESK_PROTOCOL);
+            app.setAsDefaultProtocolClient(PRODESK_PROTOCOL);
         }
     } catch (error) {
         console.warn('[PROTOCOL] Registration failed:', error.message);
@@ -405,7 +405,7 @@ app.on('open-url', (event, rawUrl) => {
 });
 
 // Windows / Linux deliver the link as a command-line argument on first launch.
-const initialSetupArg = process.argv.find((arg) => /^labdesk:\/\//i.test(String(arg || '')));
+const initialSetupArg = process.argv.find((arg) => /^prodesk:\/\//i.test(String(arg || '')));
 if (initialSetupArg) {
     handleSetupProtocolUrl(initialSetupArg);
 }
@@ -448,7 +448,7 @@ function showMainWindow() {
 function buildTrayContextMenu() {
     return Menu.buildFromTemplate([
         {
-            label: 'Open LabDesk',
+            label: 'Open ProDesk',
             click: () => showMainWindow()
         },
         { type: 'separator' },
@@ -508,7 +508,7 @@ function createTray() {
 
     const icon = getAppIconImage();
     tray = new Tray(icon);
-    tray.setToolTip('LabDesk Student — running in background');
+    tray.setToolTip('ProDesk Student — running in background');
     updateTrayContextMenu();
     tray.on('double-click', () => showMainWindow());
 }
@@ -530,7 +530,7 @@ function requestQuitWithPassword() {
         fullscreenable: false,
         alwaysOnTop: true,
         skipTaskbar: true,
-        title: 'Exit LabDesk Student',
+        title: 'Exit ProDesk Student',
         webPreferences: { nodeIntegration: true, contextIsolation: false }
     });
     quitPromptWindow.setMenuBarVisibility(false);
@@ -549,7 +549,7 @@ function requestQuitWithPassword() {
   button{flex:1;padding:9px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
   .ok{background:#ef4444;color:#fff}.cancel{background:#1c2538;color:#cdd6e6}
 </style></head><body>
-  <h3>🔒 Exit LabDesk Student</h3>
+  <h3>🔒 Exit ProDesk Student</h3>
   <p>This app is monitored by your teacher. Enter the teacher/admin password to exit.</p>
   <input id="pw" type="password" placeholder="Password" autofocus>
   <div class="err" id="err"></div>
@@ -598,7 +598,7 @@ ipcMain.on('report-server-url', (_event, url) => {
     if (url) currentServerUrl = String(url);
 });
 
-// Setup link: the renderer reads a pending labdesk://setup?server=... address on load.
+// Setup link: the renderer reads a pending prodesk://setup?server=... address on load.
 ipcMain.handle('consume-setup-server-url', () => {
     let serverUrl = pendingSetupServerUrl;
     pendingSetupServerUrl = null;
@@ -823,15 +823,15 @@ function stopWatchdog() {
 }
 
 app.on('second-instance', (_event, commandLine) => {
-    const setupArg = (commandLine || []).find((arg) => /^labdesk:\/\//i.test(String(arg || '')));
+    const setupArg = (commandLine || []).find((arg) => /^prodesk:\/\//i.test(String(arg || '')));
     if (setupArg) {
         handleSetupProtocolUrl(setupArg);
     }
     showMainWindow();
 });
 
-const EXAM_URL_BLOCK_START = '# LabDesk Exam URL Block Start';
-const EXAM_URL_BLOCK_END = '# LabDesk Exam URL Block End';
+const EXAM_URL_BLOCK_START = '# ProDesk Exam URL Block Start';
+const EXAM_URL_BLOCK_END = '# ProDesk Exam URL Block End';
 
 function normalizeRemoteControlCommandName(command) {
     if (!command) {
@@ -936,13 +936,13 @@ function normalizeExamBlockedTargets(blockedTargets) {
 }
 
 function removeExamBlockSection(hostsContent) {
-    return hostsContent.replace(/\r?\n?# LabDesk Exam URL Block Start[\s\S]*?# LabDesk Exam URL Block End\r?\n?/g, '\r\n');
+    return hostsContent.replace(/\r?\n?# ProDesk Exam URL Block Start[\s\S]*?# ProDesk Exam URL Block End\r?\n?/g, '\r\n');
 }
 
 function buildExamBlockSection(blockedTargets) {
     const lines = [
         EXAM_URL_BLOCK_START,
-        '# Managed by LabDesk Exam Mode'
+        '# Managed by ProDesk Exam Mode'
     ];
 
     blockedTargets.forEach((target) => {
@@ -970,7 +970,7 @@ function flushDnsCache() {
 }
 
 async function writeHostsFileElevated(hostsPath, hostsContent) {
-    const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'labdesk-hosts-'));
+    const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'prodesk-hosts-'));
     const contentPath = path.join(tempDir, 'hosts-content.txt');
     const scriptPath = path.join(tempDir, 'apply-hosts.ps1');
 
@@ -995,9 +995,9 @@ async function writeHostsFileElevated(hostsPath, hostsContent) {
 
     const encodedCommand = Buffer.from([
         "$ErrorActionPreference = 'Stop'",
-        "$scriptPath = $env:LABDESK_SCRIPT_PATH",
-        "$hostsPath = $env:LABDESK_HOSTS_PATH",
-        "$contentPath = $env:LABDESK_CONTENT_PATH",
+        "$scriptPath = $env:PRODESK_SCRIPT_PATH",
+        "$hostsPath = $env:PRODESK_HOSTS_PATH",
+        "$contentPath = $env:PRODESK_CONTENT_PATH",
         "$innerArgs = @(",
         "    '-NoProfile',",
         "    '-ExecutionPolicy', 'Bypass',",
@@ -1022,9 +1022,9 @@ async function writeHostsFileElevated(hostsPath, hostsContent) {
                 windowsHide: true,
                 env: {
                     ...process.env,
-                    LABDESK_SCRIPT_PATH: scriptPath,
-                    LABDESK_HOSTS_PATH: hostsPath,
-                    LABDESK_CONTENT_PATH: contentPath
+                    PRODESK_SCRIPT_PATH: scriptPath,
+                    PRODESK_HOSTS_PATH: hostsPath,
+                    PRODESK_CONTENT_PATH: contentPath
                 }
             });
 
@@ -1252,7 +1252,7 @@ async function runPowerShellScriptFile(scriptPath, requireElevation) {
 
     const encodedCommand = Buffer.from([
         "$ErrorActionPreference = 'Stop'",
-        "$scriptPath = $env:LABDESK_SCRIPT_PATH",
+        "$scriptPath = $env:PRODESK_SCRIPT_PATH",
         "$process = Start-Process -FilePath powershell.exe -Verb RunAs -WindowStyle Hidden -Wait -PassThru -ArgumentList @(",
         "    '-NoProfile',",
         "    '-ExecutionPolicy', 'Bypass',",
@@ -1271,7 +1271,7 @@ async function runPowerShellScriptFile(scriptPath, requireElevation) {
             windowsHide: true,
             env: {
                 ...process.env,
-                LABDESK_SCRIPT_PATH: scriptPath
+                PRODESK_SCRIPT_PATH: scriptPath
             }
         });
 
@@ -1292,7 +1292,7 @@ async function runPowerShellScriptFile(scriptPath, requireElevation) {
 }
 
 async function executeExamInternetLockScript(scriptContent) {
-    const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'labdesk-internet-lock-'));
+    const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'prodesk-internet-lock-'));
     const scriptPath = path.join(tempDir, 'internet-lock.ps1');
 
     try {
@@ -1509,7 +1509,7 @@ function buildExamDeviceLockClearScript() {
 }
 
 async function executePowerShellScriptContent(scriptContent) {
-    const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'labdesk-ps-'));
+    const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'prodesk-ps-'));
     const scriptPath = path.join(tempDir, 'run.ps1');
 
     try {
@@ -2103,8 +2103,8 @@ function ensureMacScreenPermission() {
         dialog.showMessageBox({
             type: 'warning',
             title: 'Screen Recording Permission',
-            message: 'LabDesk needs Screen Recording permission on macOS.',
-            detail: 'Open System Settings > Privacy & Security > Screen Recording and enable LabDesk, then restart the app.',
+            message: 'ProDesk needs Screen Recording permission on macOS.',
+            detail: 'Open System Settings > Privacy & Security > Screen Recording and enable ProDesk, then restart the app.',
             buttons: ['Open System Settings', 'Later'],
             defaultId: 0,
             cancelId: 1
@@ -2117,9 +2117,9 @@ function ensureMacScreenPermission() {
 }
 
 app.on('ready', () => {
-    registerLabDeskProtocol();
+    registerProDeskProtocol();
 
-    // Installer hook: the NSIS installer runs `LabDeskStudent.exe --setup-autostart`
+    // Installer hook: the NSIS installer runs `ProDeskStudent.exe --setup-autostart`
     // (already elevated during install) so the elevated auto-start Scheduled Task is
     // created at install time — no per-PC manual "run as administrator" step needed.
     if (process.argv.includes('--setup-autostart')) {
@@ -2133,7 +2133,7 @@ app.on('ready', () => {
     // Required on Windows so chat toast notifications show the app name
     // (instead of "electron.app.Electron") and appear in the Action Center.
     if (process.platform === 'win32') {
-        app.setAppUserModelId('com.labdesk.student');
+        app.setAppUserModelId('com.prodesk.student');
     }
     // Request admin elevation once at startup so firewall/device-lock operations
     // never show per-operation UAC prompts.
@@ -2170,7 +2170,7 @@ app.on('ready', () => {
     try { registerSafetyResetTask(); } catch (_) { /* logged inside */ }
 
     // Keep the app process fully alive while its window is minimized / hidden in the
-    // tray, so screen capture + remote control never stall when the LabDesk Student
+    // tray, so screen capture + remote control never stall when the ProDesk Student
     // window itself is minimized. This is the strongest "run in background" guarantee,
     // on top of the disable-*-backgrounding command-line switches.
     try {
@@ -2445,7 +2445,7 @@ function closeBrowsersNow() {
     } catch (_) { /* ignore */ }
 }
 
-// NOTE: LabDesk deliberately does NOT reopen the browser after closing it. The student
+// NOTE: ProDesk deliberately does NOT reopen the browser after closing it. The student
 // opens their own browser when they want to; that fresh launch reads and enforces the exam
 // policy. Auto-opening a browser on the student PC when the teacher starts the timer was
 // unwanted, so it was removed.
@@ -2848,18 +2848,18 @@ function buildBrowserUrlUiAutomationScript() {
         'using System;',
         'using System.Runtime.InteropServices;',
         'using System.Text;',
-        'public class LabDeskForegroundWindow {',
+        'public class ProDeskForegroundWindow {',
         '  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();',
         '  [DllImport("user32.dll", CharSet = CharSet.Auto)]',
         '  public static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int count);',
         '}',
         '"@',
-        '$hwnd = [LabDeskForegroundWindow]::GetForegroundWindow()',
+        '$hwnd = [ProDeskForegroundWindow]::GetForegroundWindow()',
         'if ($hwnd -eq [IntPtr]::Zero) { Write-Output "{}"; exit 0 }',
         '$root = [System.Windows.Automation.AutomationElement]::FromHandle($hwnd)',
         'if ($null -eq $root) { Write-Output "{}"; exit 0 }',
         '$titleBuilder = New-Object System.Text.StringBuilder 512',
-        '[LabDeskForegroundWindow]::GetWindowText($hwnd, $titleBuilder, 512) | Out-Null',
+        '[ProDeskForegroundWindow]::GetWindowText($hwnd, $titleBuilder, 512) | Out-Null',
         '$windowTitle = $titleBuilder.ToString()',
         '$url = $null',
         '$nameHints = @("address", "search", "url", "omnibox", "location")',
@@ -3011,9 +3011,9 @@ loadActiveWindowModule().catch(() => { });
 // Streams the URL straight to disk, reports progress to the renderer, and
 // reveals the saved file in Explorer when asked. Designed for 2-3 GB files
 // over LAN, so we use chunked streaming and never buffer in memory.
-function getLabDeskDownloadsDir() {
+function getProDeskDownloadsDir() {
     const base = app.getPath ? app.getPath('downloads') : path.join(os.homedir(), 'Downloads');
-    return path.join(base, 'LabDesk');
+    return path.join(base, 'ProDesk');
 }
 
 function sanitizeDownloadFilename(name) {
@@ -3059,7 +3059,7 @@ ipcMain.handle('download-shared-file-direct', async (event, payload) => {
 
         let downloadDir;
         try {
-            downloadDir = getLabDeskDownloadsDir();
+            downloadDir = getProDeskDownloadsDir();
             fs.mkdirSync(downloadDir, { recursive: true });
         } catch (error) {
             resolve({ success: false, error: `Could not create downloads folder: ${error.message}` });

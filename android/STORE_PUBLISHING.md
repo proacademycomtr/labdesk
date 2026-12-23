@@ -1,12 +1,12 @@
 # Store Publishing — Google Play
 
 This guide covers the Android student client in `android/`. The app is a Java Android project
-(package `com.labdesk.student`, version 1.0.0, minSdk 24, targetSdk 36).
+(package `com.prodesk.student`, version 1.0.0, minSdk 24, targetSdk 36).
 
 ## 1. Before the first upload
 
 1. **Check the package name.** Google Play requires a globally unique application ID.
-   If `com.labdesk.student` is already taken, change `applicationId` and `namespace` in
+   If `com.prodesk.student` is already taken, change `applicationId` and `namespace` in
    `android/app/build.gradle` (and move the Java files to the matching package folder).
 2. **Create an upload keystore.** Keep the keystore and its passwords safe; Play needs the
    same key for every update.
@@ -67,7 +67,7 @@ Developer API service account step.
    - Graphics: `images/icon.png` (512×512) and `images/featureGraphic.png` (1024×500) are
      ready for both locales.
    - **Phone screenshots are required by Play** (minimum 2, 16:9 or 9:16, 320–3840 px).
-     Run the app on a device or emulator connected to a LabDesk server, take real screenshots
+     Run the app on a device or emulator connected to a ProDesk server, take real screenshots
      of the login screen, chat, shared files, assignments and the device tab, and put them in
      `images/phoneScreenshots/`.
 3. **Privacy policy URL.** Host `android/PRIVACY.md` (for example GitHub Pages or your school's
@@ -75,13 +75,13 @@ Developer API service account step.
 4. **Data safety form.** Suggested answers:
    - Does your app collect or share any required user data types? **No** — data goes only to the
      self-hosted server address the user enters; the developer has no server and no analytics.
-   - Is data encrypted in transit? **No** (LAN HTTP is used by the LabDesk server).
+   - Is data encrypted in transit? **No** (LAN HTTP is used by the ProDesk server).
    - Does the app give users a way to request data deletion? The school that runs the server
      controls and deletes its data; the app stores settings and downloads only on the device.
    - Note in the description that screen frames are sent only with the user's consent while
      screen sharing is active.
 5. **App access.** No login is needed in the app; the user enters the address of their own
-   LabDesk server. Report that the app needs a reachable LabDesk server on the local network.
+   ProDesk server. Report that the app needs a reachable ProDesk server on the local network.
    Add test instructions for reviewers (server address, port 3001, steps to connect).
 6. **Content rating.** Complete the questionnaire (education app, no ads, no user-generated
    content sharing outside the classroom server).
@@ -104,7 +104,7 @@ with a Play Developer API service account JSON:
 
 ```bash
 fastlane supply \
-  --package_name com.labdesk.student \
+  --package_name com.prodesk.student \
   --aab android/app/build/outputs/bundle/release/app-release.aab \
   --json_key /path/to/play-service-account.json \
   --metadata_path android/fastlane/metadata/android \

@@ -1,4 +1,4 @@
-package com.labdesk.student;
+package com.prodesk.student;
 
 import android.content.Context;
 import android.os.Handler;
@@ -28,7 +28,7 @@ import io.socket.client.Socket;
  * Activities and services register a {@link Listener}; all callbacks arrive on the main thread.
  */
 public final class StudentConnection {
-    private static final String TAG = "LabDeskConnection";
+    private static final String TAG = "ProDeskConnection";
     private static final StudentConnection INSTANCE = new StudentConnection();
 
     public interface Listener {

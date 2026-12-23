@@ -1,4 +1,4 @@
-package com.labdesk.student;
+package com.prodesk.student;
 
 import android.Manifest;
 import android.content.Intent;

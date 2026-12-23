@@ -1,7 +1,7 @@
-// LabDesk Turkish localization dictionary.
+// ProDesk Turkish localization dictionary.
 // Plain strings (str) and innerHTML sentences (html) used by i18n.js.
 (function (root) {
-  root.LABDESK_TR = {
+  root.PRODESK_TR = {
   "str": {
     "Shut Down": "Bilgisayar Kapanıyor",
     "Restart": "Bilgisayar Yeniden Başlatılıyor",
@@ -23,7 +23,7 @@
     "3. During an exam": "3. Sınav sırasında",
     "4. Good to know": "4. Bilinmesi gerekenler",
     "5 Minutes Left": "5 Dakika Kaldı",
-    "A quick guide to using the LabDesk Student app. Your teacher monitors and manages this session from their PC.": "LabDesk Öğrenci uygulamasını kullanmaya dair kısa bir kılavuz. Öğretmeniniz bu oturumu kendi bilgisayarından izler ve yönetir.",
+    "A quick guide to using the ProDesk Student app. Your teacher monitors and manages this session from their PC.": "ProDesk Öğrenci uygulamasını kullanmaya dair kısa bir kılavuz. Öğretmeniniz bu oturumu kendi bilgisayarından izler ve yönetir.",
     "Active": "Etkin",
     "Activity Log": "Etkinlik Günlüğü",
     "Assignments": "Ödevler",
@@ -49,11 +49,11 @@
     "Exam timer is running.": "Sınav sayacı çalışıyor.",
     "Fit width": "Genişliğe sığdır",
     "Inactive": "Etkin değil",
-    "Install the packaged LabDesk Student app for reliable “start with Windows” on lab PCs.": "Laboratuvar bilgisayarlarında güvenilir “Windows ile başlat” için paketlenmiş LabDesk Öğrenci uygulamasını kurun.",
+    "Install the packaged ProDesk Student app for reliable “start with Windows” on lab PCs.": "Laboratuvar bilgisayarlarında güvenilir “Windows ile başlat” için paketlenmiş ProDesk Öğrenci uygulamasını kurun.",
     "Join Session": "Oturuma Katıl",
-    "LabDesk": "LabDesk",
-    "LabDesk Student": "LabDesk Öğrenci",
-    "LabDesk — Student Client": "LabDesk — Öğrenci İstemcisi",
+    "ProDesk": "ProDesk",
+    "ProDesk Student": "ProDesk Öğrenci",
+    "ProDesk — Student Client": "ProDesk — Öğrenci İstemcisi",
     "Loading assignments…": "Ödevler yükleniyor…",
     "Materials": "Materyaller",
     "No active exam": "Etkin sınav yok",
@@ -78,7 +78,7 @@
     "Server Address": "Sunucu Adresi",
     "Session Materials": "Oturum Materyalleri",
     "Session Status": "Oturum Durumu",
-    "Start LabDesk when Windows starts": "Windows başladığında LabDesk'i başlat",
+    "Start ProDesk when Windows starts": "Windows başladığında ProDesk'i başlat",
     "Startup & background": "Başlangıç ve arka plan",
     "Student": "Öğrenci",
     "Teacher Live": "Canlı Öğretmen",
@@ -127,7 +127,7 @@
     "some sites blocked": "bazı siteler engellenmiş",
     "submit your files": "dosyalarınızı teslim edin",
     "view and control": "görüntüleyebilir ve kontrol edebilir",
-    "“Start with Windows” works best with the installed LabDesk Student .exe (not `npm start` dev mode).": "“Windows ile başlat” en iyi kurulu LabDesk Öğrenci .exe dosyasıyla çalışır (`npm start` geliştirme modunda değil).",
+    "“Start with Windows” works best with the installed ProDesk Student .exe (not `npm start` dev mode).": "“Windows ile başlat” en iyi kurulu ProDesk Öğrenci .exe dosyasıyla çalışır (`npm start` geliştirme modunda değil).",
     "● Monitoring: Active": "● İzleme: Etkin",
     "● Monitoring: Inactive": "● İzleme: Etkin değil"
   },
@@ -146,7 +146,7 @@
     "On the login screen, enter the Server Address your teacher gives you (e.g. http://192.168.10.5:3001) and a PC Name (e.g. LAB-PC-01 — usually set once by your admin).": "Giriş ekranında öğretmeninizin verdiği <b>Sunucu Adresi</b>'ni (ör. <code>http://192.168.10.5:3001</code>) ve bir <b>Bilgisayar Adı</b>'nı (ör. LAB-PC-01 — genellikle yöneticiniz bir kez ayarlar) girin.",
     "Only certain apps may open (App Lockdown) — other apps will close if you try to use them.": "<b>Yalnızca belirli uygulamalar açılabilir</b> (Uygulama Kilidi) — başka bir uygulamayı kullanmaya çalışırsanız kapanır.",
     "Run in background (tray only)No window on startup — use the tray icon near the clock. Teacher can connect anytime.": "<strong>Arka planda çalış (yalnızca sistem tepsisi)</strong>Açılışta pencere yok — saatin yanındaki sistem tepsisi simgesini kullanın. Öğretmen istediğiniz zaman bağlanabilir.",
-    "Start LabDesk when Windows startsRuns automatically after PC boot (like background apps in Task Manager).": "<strong>Windows başladığında LabDesk'i başlat</strong>Bilgisayar açıldığında otomatik çalışır (Görev Yöneticisi'ndeki arka plan uygulamaları gibi).",
+    "Start ProDesk when Windows startsRuns automatically after PC boot (like background apps in Task Manager).": "<strong>Windows başladığında ProDesk'i başlat</strong>Bilgisayar açıldığında otomatik çalışır (Görev Yöneticisi'ndeki arka plan uygulamaları gibi).",
     "Teacher Live — when your teacher shares their screen, it appears here in full screen.": "<b>Canlı Öğretmen</b> — öğretmeniniz ekranını paylaştığında burada tam ekran görünür.",
     "The app keeps running in the background — closing the window only hides it to the system tray so you stay connected.": "Uygulama <b>arka planda çalışmaya devam eder</b> — pencereyi kapatmak onu yalnızca sistem tepsisine gizler, böylece bağlı kalırsınız.",
     "USB drives, Bluetooth and file-transfer may be disabled.": "USB bellekler, Bluetooth ve dosya aktarımı <b>devre dışı</b> bırakılabilir.",

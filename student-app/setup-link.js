@@ -1,8 +1,8 @@
 /*
- * Shared helpers for LabDesk setup links.
+ * Shared helpers for ProDesk setup links.
  *
  * A setup link looks like:
- *   labdesk://setup?server=http%3A%2F%2F192.168.1.20%3A3001
+ *   prodesk://setup?server=http%3A%2F%2F192.168.1.20%3A3001
  *
  * The teacher's website page builds the link. The student app parses it,
  * stores the server address, and connects without the student typing an IP.
@@ -50,7 +50,7 @@ function parseSetupProtocolUrl(rawUrl) {
     } catch (_error) {
         return null;
     }
-    if (parsed.protocol !== 'labdesk:') {
+    if (parsed.protocol !== 'prodesk:') {
         return null;
     }
     return normalizeServerUrl(parsed.searchParams.get('server'));
@@ -61,7 +61,7 @@ function buildSetupProtocolUrl(serverUrl) {
     if (!normalized) {
         return null;
     }
-    return 'labdesk://setup?server=' + encodeURIComponent(normalized);
+    return 'prodesk://setup?server=' + encodeURIComponent(normalized);
 }
 
 module.exports = {

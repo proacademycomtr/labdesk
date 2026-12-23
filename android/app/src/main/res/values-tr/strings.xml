@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">LabDesk Öğrenci</string>
+    <string name="app_name">ProDesk Öğrenci</string>
 
     <string name="login_title">Sınıfına bağlan</string>
     <string name="login_subtitle">Laboratuvar ağındaki öğretmen bilgisayarının adresini yaz.</string>
@@ -85,9 +85,9 @@
     <string name="upload_failed">Yükleme başarısız: %1$s</string>
     <string name="server_choice_title">Ortak dosya</string>
 
-    <string name="notification_channel_name">LabDesk bağlantısı</string>
+    <string name="notification_channel_name">ProDesk bağlantısı</string>
     <string name="notification_channel_capture">Ekran paylaşımı</string>
-    <string name="notification_title">LabDesk bağlı</string>
+    <string name="notification_title">ProDesk bağlı</string>
     <string name="notification_text">%1$s sunucusuna bağlı</string>
     <string name="notification_capture_title">Ekran paylaşımı açık</string>
     <string name="notification_capture_text">Ekranın öğretmen tarafından görülebilir.</string>

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="labdesk">
+<html lang="en" data-theme="prodesk">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
-    <title>LabDesk — Teacher Dashboard</title>
+    <title>ProDesk — Teacher Dashboard</title>
     <!-- Locally-built Tailwind + DaisyUI (prefixed `tw-`). Works offline / under exam lock. -->
     <link rel="stylesheet" href="styles/tailwind.css">
     <script>
@@ -5144,7 +5144,7 @@
         }
 
         /* ============================================================
-           UI ENHANCEMENT OVERRIDES — LabDesk Teacher v2
+           UI ENHANCEMENT OVERRIDES — ProDesk Teacher v2
            ============================================================ */
 
         /* ---- Root refinements ---- */
@@ -6461,7 +6461,7 @@
             <div class="sb-brand">
                 <div class="brand-logo"><i class="fa-solid fa-chalkboard-user"></i></div>
                 <div>
-                    <div class="brand-name">LabDesk</div>
+                    <div class="brand-name">ProDesk</div>
                     <div class="brand-sub">Teacher Dashboard</div>
                 </div>
             </div>
@@ -6576,7 +6576,7 @@
                         style="margin: 0 0 18px; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(34,197,94,.25); background: rgba(34,197,94,.08); color: #d1fae5; font-size: 13px; line-height: 1.55; display: none;">
                         <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px; font-weight:700; color:#86efac;">
                             <i class="fa-solid fa-circle-check"></i>
-                            <span>Built-in LabDesk server is running on this PC</span>
+                            <span>Built-in ProDesk server is running on this PC</span>
                         </div>
                         <div style="color:#a7f3d0;">Students should connect to one of these addresses (TCP port
                             <strong id="embeddedServerPort">3001</strong>):
@@ -7603,7 +7603,7 @@
                                             class="fa-solid fa-circle-info tw-text-primary"></i> About</h3>
                                     <ul class="tw-text-sm tw-divide-y tw-divide-base-300 tw-mt-1">
                                         <li class="tw-flex tw-justify-between tw-py-2"><span
-                                                class="tw-text-base-content/80">App</span><span>LabDesk Teacher</span>
+                                                class="tw-text-base-content/80">App</span><span>ProDesk Teacher</span>
                                         </li>
                                         <li class="tw-flex tw-justify-between tw-py-2"><span
                                                 class="tw-text-base-content/80">Version</span><span
@@ -7630,7 +7630,7 @@
                 <div id="userGuideView" style="display:none">
                     <div class="tw-max-w-4xl tw-mx-auto tw-pb-6">
                         <div class="tw-mb-5">
-                            <h2 class="tw-text-2xl tw-font-extrabold tw-text-base-content">LabDesk — User Guide</h2>
+                            <h2 class="tw-text-2xl tw-font-extrabold tw-text-base-content">ProDesk — User Guide</h2>
                             <p class="tw-text-sm tw-text-base-content/80 tw-mt-1">A complete A–Z guide to running the
                                 Teacher app and the Student app, with every feature explained. Click any section to
                                 expand.</p>
@@ -7639,7 +7639,7 @@
                         <!-- How it works -->
                         <div class="tw-alert tw-bg-base-200 tw-border tw-border-base-300 tw-mb-4 tw-text-sm tw-block">
                             <div class="tw-font-bold tw-mb-1"><i class="fa-solid fa-circle-info tw-text-primary"></i> How
-                                LabDesk works (in 20 seconds)</div>
+                                ProDesk works (in 20 seconds)</div>
                             <p class="tw-text-base-content/80">The <b>Teacher app</b> runs a built-in server on the
                                 teacher's PC. Every <b>Student app</b> on the same Wi-Fi / LAN connects to the teacher's
                                 IP address. Once connected, the teacher can watch and control student screens, share
@@ -8229,7 +8229,7 @@
             // Keep the DaisyUI theme in sync with the light/dark toggle, otherwise the
             // converted components keep their dark palette on the light page.
             function applyDaisyTheme(light) {
-                document.documentElement.setAttribute('data-theme', light ? 'labdesk-light' : 'labdesk');
+                document.documentElement.setAttribute('data-theme', light ? 'prodesk-light' : 'prodesk');
                 // Native controls (scrollbars, <select> dropdown popups) follow the theme.
                 document.documentElement.style.colorScheme = light ? 'light' : 'dark';
             }

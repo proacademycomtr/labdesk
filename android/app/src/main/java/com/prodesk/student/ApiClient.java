@@ -1,4 +1,4 @@
-package com.labdesk.student;
+package com.prodesk.student;
 
 import android.content.Context;
 import android.database.Cursor;
@@ -21,7 +21,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-/** Small HTTP client for the LabDesk REST endpoints used by the Android student app. */
+/** Small HTTP client for the ProDesk REST endpoints used by the Android student app. */
 public final class ApiClient {
     private static final int CONNECT_TIMEOUT_MS = 10000;
     private static final int READ_TIMEOUT_MS = 60000;
@@ -218,7 +218,7 @@ public final class ApiClient {
     }
 
     private static final class MultipartBody {
-        private final String boundary = "----LabDeskBoundary" + System.currentTimeMillis();
+        private final String boundary = "----ProDeskBoundary" + System.currentTimeMillis();
         private final ByteArrayOutputStream out = new ByteArrayOutputStream();
 
         String contentType() {
