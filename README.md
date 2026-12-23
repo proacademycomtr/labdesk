@@ -81,7 +81,6 @@ Use the download website: **[proacademycomtr.github.io/prodesk](https://proacade
 | **Teacher** | The instructor's PC (also runs the built-in server) | Windows x64, macOS (Intel + Apple Silicon), Linux (AppImage / deb x64) |
 | **Student** | Each student / lab PC | Windows x64, macOS (Intel + Apple Silicon), Linux (AppImage / deb x64) |
 | **Student (Android)** | Student phones / tablets | Google Play — coming soon |
-| **Student (iOS)** | Student iPhones / iPads | App Store — coming soon |
 
 Installers are built by the [Build Desktop Releases](.github/workflows/release.yml) workflow and attached to **[GitHub Releases](https://github.com/proacademycomtr/prodesk/releases)**.
 
@@ -377,8 +376,8 @@ If the service is already using port `3001`, the Teacher app skips its own embed
 
 ProDesk has a static website in [`docs/`](docs/) that GitHub Pages serves at
 **https://proacademycomtr.github.io/prodesk/**. It has a Turkish / English switch and lists
-downloads for the Teacher and Student apps on Windows, macOS and Linux, Google Play, and the
-App Store ("coming soon").
+downloads for the Teacher and Student apps on Windows, macOS and Linux, and the Android
+student app on Google Play ("coming soon"). There is no iOS app yet.
 
 The **Create a Student Page** section removes manual IP entry for students:
 
@@ -391,7 +390,7 @@ The installer does not contain a per-teacher IP address; the IP is delivered by 
 The site is fully static, so no server is needed besides GitHub Pages.
 
 - **Release builds:** push a `v*` tag or run the **Build Desktop Releases** workflow manually. It builds the apps on Windows, macOS and Linux and publishes fixed-name assets such as `ProDesk-Student-Windows-x64.exe` and `ProDesk-Teacher-Linux-x64.AppImage` to the latest GitHub Release.
-- **Store links:** set `PLAY_STORE_URL` and `APP_STORE_URL` at the top of [`docs/app.js`](docs/app.js) when the listings go live.
+- **Store links:** set `PLAY_STORE_URL` at the top of [`docs/app.js`](docs/app.js) when the Google Play listing goes live.
 - **Pages setup:** enable GitHub Pages for the `main` branch, `/docs` folder.
 
 ---

@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Download website in `docs/` (Turkish and English) with platform downloads for Windows, macOS and Linux, Google Play and App Store ("coming soon") entries, a teacher-IP student page generator, and QR codes
+- Download website in `docs/` (Turkish and English) with platform downloads for Windows, macOS and Linux, and a Google Play ("coming soon") entry for the Android student app, a teacher-IP student page generator, and QR codes
 - GitHub Actions workflow `.github/workflows/release.yml` that builds desktop installers for Windows, macOS and Linux and publishes fixed-name assets to GitHub Releases
 - `prodesk://setup?server=...` protocol link in ProDesk Student: setup links save the teacher server address and auto-connect without typing an IP
 - Student app installer script (`student-app/build/installer.nsh`), app icons for the desktop builds, and `protocols` registration in electron-builder
